@@ -66,19 +66,19 @@ class Paper(models.Model):
         super().clean()
         if self.source_type == self.SourceType.PDF:
             if not self.file:
-                raise ValidationError({"file": "A PDF file is required."})
+                raise ValidationError({"file": "بارگذاری فایل PDF الزامی است."})
             if self.original_text:
                 raise ValidationError(
-                    {"original_text": "PDF papers cannot contain direct input text."}
+                    {"original_text": "مقاله PDF نباید متن ورودی مستقیم داشته باشد."}
                 )
         elif self.source_type == self.SourceType.TEXT:
             if not self.original_text.strip():
                 raise ValidationError(
-                    {"original_text": "Text content is required for text papers."}
+                    {"original_text": "متن مقاله الزامی است."}
                 )
             if self.file:
                 raise ValidationError(
-                    {"file": "Text papers cannot contain an uploaded file."}
+                    {"file": "برای مقاله متنی نباید فایل بارگذاری شود."}
                 )
 
     def __str__(self):
