@@ -28,6 +28,10 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 });
 
+if (typeof window !== "undefined") {
+  window.addEventListener("spa:auth-expired", () => router.replace({ name: "login" }));
+}
+
 router.beforeEach(async (to) => {
   const authenticated = await initializeSession();
   if (to.meta.requiresAuth && !authenticated) {
