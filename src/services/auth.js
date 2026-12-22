@@ -38,9 +38,16 @@ export async function signIn(username, password) {
 }
 
 export async function signOut() {
-  clearSession();
-  authState.user = null;
-  authState.ready = true;
+  const refresh = getRefreshToken();
+  try {
+    if (refresh) await api.post("/auth/logout/", { refresh });
+  } catch {
+    // Always clear the local session, even when the API is unreachable.
+  } finally {
+    clearSession();
+    authState.user = null;
+    authState.ready = true;
+  }
 }
 
 export function setAuthenticatedUser(user) {
