@@ -1,4 +1,4 @@
-from .base import *  # noqa: F403,F405
+from .base import *
 
 DEBUG = False
 if SECRET_KEY == "unsafe-development-key-change-me":
