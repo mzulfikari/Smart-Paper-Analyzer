@@ -76,6 +76,7 @@ api.interceptors.response.use(
         return api(request);
       } catch (refreshError) {
         clearSession();
+        if (typeof window !== "undefined") window.dispatchEvent(new Event("spa:auth-expired"));
         return Promise.reject(toApiError(refreshError));
       } finally {
         refreshPromise = null;
