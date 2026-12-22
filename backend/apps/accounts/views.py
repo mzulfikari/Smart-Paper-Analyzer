@@ -1,3 +1,5 @@
+from smtplib import SMTPException
+
 from django.contrib.auth import get_user_model
 from django.core.mail import BadHeaderError
 from django.db import IntegrityError, transaction
@@ -5,6 +7,8 @@ from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from apps.accounts.serializers import RegistrationSerializer, UserSerializer
 from apps.accounts.services.email_verification import (
@@ -14,6 +18,19 @@ from apps.accounts.services.email_verification import (
 )
 
 User = get_user_model()
+
+
+class EmailOrUsernameTokenSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        identifier = attrs.get(User.USERNAME_FIELD)
+        if isinstance(identifier, str) and "@" in identifier:
+            user = User.objects.filter(email__iexact=identifier).only("username").first()
+            attrs[User.USERNAME_FIELD] = user.get_username() if user else identifier
+        return super().validate(attrs)
+
+
+class EmailOrUsernameTokenView(TokenObtainPairView):
+    serializer_class = EmailOrUsernameTokenSerializer
 
 
 class RegistrationView(generics.CreateAPIView):
@@ -27,7 +44,7 @@ class RegistrationView(generics.CreateAPIView):
         try:
             user = serializer.save(is_active=False)
             issue_email_verification_code(user)
-        except (BadHeaderError, OSError):
+        except (BadHeaderError, OSError, SMTPException):
             return Response(
                 {"detail": "ارسال ایمیل تأیید ممکن نشد. تنظیمات ایمیل سرور را بررسی کنید.", "code": "email_delivery_failed"},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -82,7 +99,7 @@ class ResendVerificationView(APIView):
                 {"detail": "برای دریافت کد جدید کمی صبر کنید."},
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
-        except (BadHeaderError, OSError):
+        except (BadHeaderError, OSError, SMTPException):
             return Response(
                 {"detail": "ارسال ایمیل ممکن نشد. تنظیمات ایمیل سرور را بررسی کنید."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
