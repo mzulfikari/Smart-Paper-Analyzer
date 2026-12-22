@@ -1,12 +1,93 @@
-from rest_framework import generics
+from django.contrib.auth import get_user_model
+from django.core.mail import BadHeaderError
+from django.db import IntegrityError, transaction
+from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from apps.accounts.serializers import RegistrationSerializer, UserSerializer
+from apps.accounts.services.email_verification import (
+    VerificationRateLimited,
+    issue_email_verification_code,
+    verify_email_code,
+)
+
+User = get_user_model()
 
 
 class RegistrationView(generics.CreateAPIView):
     serializer_class = RegistrationSerializer
     permission_classes = (AllowAny,)
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            user = serializer.save(is_active=False)
+            issue_email_verification_code(user)
+        except (BadHeaderError, OSError):
+            return Response(
+                {"detail": "ارسال ایمیل تأیید ممکن نشد. تنظیمات ایمیل سرور را بررسی کنید.", "code": "email_delivery_failed"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        except IntegrityError:
+            return Response(
+                {"detail": "ثبت‌نام با این مشخصات ممکن نیست."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(
+            {
+                "detail": "حساب ایجاد شد. کد تأیید به ایمیل شما ارسال شد.",
+                "email": user.email,
+                "verification_required": True,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class VerifyEmailView(APIView):
+    permission_classes = (AllowAny,)
+
+    def post(self, request):
+        email = str(request.data.get("email", "")).strip().lower()
+        code = str(request.data.get("code", "")).strip()
+        if not email or len(code) != 6 or not code.isdigit():
+            return Response(
+                {"detail": "ایمیل و کد شش‌رقمی معتبر الزامی است."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user = User.objects.filter(email__iexact=email, is_active=False).first()
+        if user is None or not verify_email_code(user, code):
+            return Response(
+                {"detail": "کد تأیید نامعتبر، منقضی یا بیش از حد تلاش شده است."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response({"detail": "ایمیل با موفقیت تأیید شد. اکنون می‌توانید وارد شوید."})
+
+
+class ResendVerificationView(APIView):
+    permission_classes = (AllowAny,)
+
+    def post(self, request):
+        email = str(request.data.get("email", "")).strip().lower()
+        user = User.objects.filter(email__iexact=email, is_active=False).first()
+        if user is None:
+            return Response({"detail": "اگر حساب تأییدنشده‌ای با این ایمیل وجود داشته باشد، کد ارسال می‌شود."})
+        try:
+            issue_email_verification_code(user)
+        except VerificationRateLimited:
+            return Response(
+                {"detail": "برای دریافت کد جدید کمی صبر کنید."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        except (BadHeaderError, OSError):
+            return Response(
+                {"detail": "ارسال ایمیل ممکن نشد. تنظیمات ایمیل سرور را بررسی کنید."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return Response({"detail": "در صورت معتبر بودن حساب، کد جدید ارسال شد."})
 
 
 class CurrentUserView(generics.RetrieveAPIView):
