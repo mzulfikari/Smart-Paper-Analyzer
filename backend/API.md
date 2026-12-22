@@ -10,12 +10,24 @@ Authorization: Bearer <access-token>
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/auth/register/` | Create an account |
-| POST | `/api/auth/token/` | Obtain JWT access and refresh tokens |
+| POST | `/api/auth/register/` | Create an inactive account and send an email OTP |
+| POST | `/api/auth/verify-email/` | Verify the six-digit email code and activate the account |
+| POST | `/api/auth/resend-verification/` | Request another email code |
+| POST | `/api/auth/token/` | Obtain JWT access and refresh tokens using username or email |
 | POST | `/api/auth/token/refresh/` | Refresh an access token |
 | GET | `/api/auth/me/` | Return the authenticated user's profile |
 
-Registration accepts `username`, `email`, `password`, and optional `first_name` / `last_name`. Passwords are checked with Django's configured validators and stored using Django's password hasher.
+Registration accepts `username`, `email`, `password`, and optional `first_name` / `last_name`. New accounts remain inactive until email verification succeeds. The six-digit code is stored as a password hash, expires after the configured TTL (10 minutes by default), and allows at most five attempts. Resend requests are separated by a configurable cooldown (60 seconds by default). Passwords use Django's configured validators and password hasher.
+
+Example verification payload:
+
+```json
+{"email":"researcher@example.com","code":"123456"}
+```
+
+For local development, set `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` to print the email contents in backend logs. For real delivery, configure SMTP only in `backend/.env` or deployment secrets. Never put SMTP credentials in the frontend or Git.
+
+JWT access tokens expire after 15 minutes; refresh tokens expire after seven days. The frontend keeps the tokens in the current browser session and refreshes access tokens when needed. Client-side logout clears the current browser session; it does not revoke a previously issued refresh token server-side.
 
 ## Papers
 
@@ -45,12 +57,12 @@ The optional request field `scope` accepts `full_paper` or `abstract_only`. When
 
 The result contract contains five sections: `research_problem`, `research_objectives`, `methodology`, `main_findings`, and `limitations`. Each section uses explicit status values (`reported`, `not_reported`, or `unclear`) and evidence excerpts. Limitations separate `author_stated` from `model_inferred`.
 
-**Provider status:** the GapGPT adapter is intentionally disabled. Its official endpoint, authentication mechanism, request schema, and response schema have not yet been verified. Until those details are supplied and implemented, analysis creation returns HTTP 503 with `analysis_provider_unavailable`; no placeholder or fabricated analysis is stored.
+**Provider status:** the GapGPT adapter remains intentionally disabled until the official API endpoint, authentication, request model and response contract for the user's selected GapGPT service are verified. Analysis creation therefore returns HTTP 503 with `analysis_provider_unavailable`; no placeholder or fabricated analysis is stored. The frontend surfaces this condition and retains the uploaded paper.
 
 ## Operational notes
 
 - Health/liveness: `GET /api/health/`
 - PDF extraction and analysis execution use Celery workers and Redis.
 - PostgreSQL is used by Docker Compose; SQLite remains available for local development.
-- API keys belong only in the backend environment. Never expose them through `VITE_*` variables.
+- API and SMTP credentials belong only in the backend environment. Never expose them through `VITE_*` variables.
 - DRF applies default anonymous and authenticated request throttles; tune them for the deployment.
