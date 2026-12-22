@@ -1,9 +1,18 @@
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from django.contrib.auth.models import Group
 from django.utils.translation import gettext_lazy as _
 
 User = get_user_model()
+User._meta.verbose_name = _("کاربر")
+User._meta.verbose_name_plural = _("کاربران")
+Group._meta.verbose_name = _("گروه دسترسی")
+Group._meta.verbose_name_plural = _("گروه‌های دسترسی")
+admin.site._registry[Group].verbose_name = _("گروه دسترسی")
+admin.site._registry[Group].verbose_name_plural = _("گروه‌های دسترسی")
+admin.site._registry[User].verbose_name = _("کاربر")
+admin.site._registry[User].verbose_name_plural = _("کاربران")
 
 
 class UserAdmin(DjangoUserAdmin):
