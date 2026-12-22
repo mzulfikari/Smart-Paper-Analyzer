@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { ArrowLeft, FileText, Clock, CheckCircle2, LoaderCircle } from 'lucide-vue-next'
+import { AlertCircle, ArrowLeft, FileText, Clock, CheckCircle2, LoaderCircle } from 'lucide-vue-next'
 
 const props = defineProps({
   title: { type: String, default: 'بدون عنوان' },
@@ -18,7 +18,7 @@ const statusLabel = computed(() => {
 
 const statusIcon = computed(() => {
   if (props.status === 'processing') return LoaderCircle
-  if (props.status === 'failed') return Clock
+  if (props.status === 'failed') return AlertCircle
   return CheckCircle2
 })
 </script>
