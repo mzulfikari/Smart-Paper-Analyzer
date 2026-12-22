@@ -96,10 +96,7 @@ class ResendVerificationView(APIView):
         try:
             issue_email_verification_code(user)
         except VerificationRateLimited:
-            return Response(
-                {"detail": "برای دریافت کد جدید کمی صبر کنید."},
-                status=status.HTTP_429_TOO_MANY_REQUESTS,
-            )
+            return Response({"detail": "در صورت معتبر بودن حساب، کد جدید ارسال خواهد شد."})
         except (BadHeaderError, OSError, SMTPException):
             return Response(
                 {"detail": "ارسال ایمیل ممکن نشد. تنظیمات ایمیل سرور را بررسی کنید."},
@@ -119,7 +116,13 @@ class LogoutView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            RefreshToken(refresh_token).blacklist()
+            token = RefreshToken(refresh_token)
+            if str(token.get("user_id")) != str(request.user.pk):
+                return Response(
+                    {"detail": "این توکن به حساب کاربری فعلی تعلق ندارد."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            token.blacklist()
         except TokenError:
             return Response(
                 {"detail": "توکن نوسازی معتبر نیست یا قبلاً باطل شده است."},
