@@ -1,49 +1,54 @@
-
 <script setup>
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { FileText, Download, ChevronDown, Quote } from 'lucide-vue-next'
+import { FileText, ChevronLeft, Quote, Info } from 'lucide-vue-next'
+import { useTheme } from '../composables/useTheme'
 
 const route = useRoute()
 const activeSection = ref(0)
+const { preferences } = useTheme()
 
 const sections = [
   {
     title: 'مسئله پژوهش',
     english: 'Research Problem',
-    content: 'این پژوهش به بررسی چالش‌ها و مسائل اصلی در استفاده از هوش مصنوعی در حوزه سلامت می‌پردازد.',
-    evidence: 'Artificial intelligence has emerged as a promising technology in healthcare...',
-    page: 2
+    content: 'این متن صرفاً نمونه‌ای نمایشی برای نشان دادن نحوه ارائه مسئله پژوهش است و از یک مقاله واقعی استخراج نشده است.',
+    evidence: 'Sample evidence text — replace with a verified quotation from the source paper.',
+    page: 2,
   },
   {
     title: 'اهداف پژوهش',
     english: 'Research Objectives',
-    content: 'هدف اصلی مقاله بررسی تأثیر فناوری‌های هوش مصنوعی بر بهبود کیفیت خدمات پزشکی است.',
-    evidence: 'This study aims to investigate the impact of AI technologies...',
-    page: 3
+    content: 'این متن نمونه، هدف پژوهش را در قالبی کوتاه نمایش می‌دهد. محتوای واقعی باید از متن مقاله استخراج و مستند شود.',
+    evidence: 'Sample objective evidence — replace with a verified quotation from the source paper.',
+    page: 3,
   },
   {
     title: 'روش‌شناسی',
     english: 'Methodology',
-    content: 'مطالعه از روش مرور نظام‌مند منابع علمی برای بررسی پژوهش‌های پیشین استفاده کرده است.',
-    evidence: 'A systematic review methodology was adopted...',
-    page: 4
+    content: 'در این قسمت نوع مطالعه، داده‌ها و روش اجرا نمایش داده می‌شوند؛ در این نسخه اطلاعات صرفاً آزمایشی هستند.',
+    evidence: 'Sample methodology evidence — replace with a verified quotation from the source paper.',
+    page: 4,
   },
   {
     title: 'یافته‌های اصلی',
     english: 'Main Findings',
-    content: 'نتایج نشان می‌دهد هوش مصنوعی می‌تواند در تشخیص و پیش‌بینی بیماری‌ها نقش مؤثری داشته باشد.',
-    evidence: 'The findings indicate significant improvements in diagnostic accuracy...',
-    page: 8
+    content: 'این بخش برای نمایش یافته‌های اصلی طراحی شده است. هیچ نتیجه پژوهشی واقعی در این نمونه ادعا نمی‌شود.',
+    evidence: 'Sample findings evidence — replace with a verified quotation from the source paper.',
+    page: 8,
   },
   {
     title: 'محدودیت‌ها',
     english: 'Limitations',
-    content: 'محدودیت‌های این مطالعه شامل محدودیت داده‌ها و تفاوت در روش‌های ارزیابی پژوهش‌های بررسی‌شده است.',
-    evidence: 'The study is limited by the availability of consistent datasets...',
-    page: 11
-  }
+    content: 'در نسخه نهایی، محدودیت‌های اعلام‌شده توسط نویسنده باید از برداشت تحلیلی مدل جدا نمایش داده شوند.',
+    evidence: 'Sample limitations evidence — replace with a verified quotation from the source paper.',
+    page: 11,
+  },
 ]
+
+function goToSection(index) {
+  activeSection.value = Math.min(Math.max(index, 0), sections.length - 1)
+}
 </script>
 
 <template>
@@ -54,82 +59,84 @@ const sections = [
       <p>شناسه تحلیل: #{{ route.params.id }}</p>
     </div>
 
+    <div class="demo-disclaimer" role="note">
+      <Info :size="17" />
+      <span>این صفحه فقط پیش‌نمایش رابط نتیجه است. متن‌ها، شواهد و شماره صفحات نمونه‌اند و نباید به‌عنوان تحلیل واقعی استناد شوند.</span>
+      <span class="demo-label">پیش‌نمایش</span>
+    </div>
+
     <div class="result-summary">
       <div class="result-file-icon"><FileText :size="26" /></div>
       <div>
-        <strong>Artificial Intelligence in Healthcare</strong>
-        <p>مقاله علمی · زبان انگلیسی · ۱۲ صفحه</p>
+        <strong>نمونه مقاله پژوهشی</strong>
+        <p>پیش‌نمایش ساختار گزارش · پنج محور تحلیل</p>
       </div>
-      <span class="status-badge completed">تحلیل تکمیل شده</span>
+      <span class="status-badge completed">پیش‌نمایش</span>
     </div>
 
     <div class="result-layout">
-      <aside class="result-navigation">
+      <aside class="result-navigation" aria-label="بخش‌های گزارش">
         <h3>بخش‌های تحلیل</h3>
-
         <button
           v-for="(section, index) in sections"
           :key="section.english"
+          type="button"
           :class="{ active: activeSection === index }"
-          @click="activeSection = index"
+          :aria-current="activeSection === index ? 'step' : undefined"
+          @click="goToSection(index)"
         >
           <span>{{ index + 1 }}</span>
           {{ section.title }}
         </button>
       </aside>
 
-      <section class="result-content">
-        <template v-for="(section, index) in sections" :key="section.english">
-          <article v-if="activeSection === index" class="result-section">
-            <div class="result-section-heading">
-              <div>
-                <span>بخش {{ index + 1 }} از ۵</span>
-                <h2>{{ section.title }}</h2>
-                <p>{{ section.english }}</p>
-              </div>
-
-              <button class="icon-button" aria-label="دانلود">
-                <Download :size="19" />
-              </button>
+      <section class="result-content" aria-live="polite">
+        <article class="result-section">
+          <div class="result-section-heading">
+            <div>
+              <span>بخش {{ (activeSection + 1).toLocaleString('fa-IR') }} از ۵</span>
+              <h2>{{ sections[activeSection].title }}</h2>
+              <p>{{ sections[activeSection].english }}</p>
             </div>
+          </div>
 
-            <div class="result-text">
-              <h3>خلاصه تحلیل</h3>
-              <p>{{ section.content }}</p>
+          <div class="result-text">
+            <h3>خلاصه تحلیل</h3>
+            <p>{{ sections[activeSection].content }}</p>
+          </div>
+
+          <div v-if="preferences.showEvidence" class="evidence-box">
+            <div class="evidence-heading">
+              <Quote :size="19" />
+              <strong>شواهد از متن مقاله</strong>
             </div>
+            <blockquote>{{ sections[activeSection].evidence }}</blockquote>
+            <span v-if="preferences.showPageNumbers" class="page-reference">
+              صفحه {{ sections[activeSection].page.toLocaleString('fa-IR') }} — نمونه
+            </span>
+          </div>
 
-            <div class="evidence-box">
-              <div class="evidence-heading">
-                <Quote :size="19" />
-                <strong>شواهد از متن مقاله</strong>
-              </div>
-
-              <blockquote>{{ section.evidence }}</blockquote>
-              <span class="page-reference">صفحه {{ section.page }}</span>
-            </div>
-
-            <div class="result-navigation-actions">
-              <button
-                class="secondary-button"
-                :disabled="activeSection === 0"
-                @click="activeSection--"
-              >
-                بخش قبلی
-              </button>
-
-              <button
-                class="primary-button"
-                :disabled="activeSection === 4"
-                @click="activeSection++"
-              >
-                بخش بعدی
-                <ChevronDown :size="17" />
-              </button>
-            </div>
-          </article>
-        </template>
+          <div class="result-navigation-actions">
+            <button
+              class="secondary-button"
+              type="button"
+              :disabled="activeSection === 0"
+              @click="goToSection(activeSection - 1)"
+            >
+              بخش قبلی
+            </button>
+            <button
+              class="primary-button"
+              type="button"
+              :disabled="activeSection === sections.length - 1"
+              @click="goToSection(activeSection + 1)"
+            >
+              بخش بعدی
+              <ChevronLeft :size="17" />
+            </button>
+          </div>
+        </article>
       </section>
     </div>
   </div>
 </template>
-                                                                                                                
