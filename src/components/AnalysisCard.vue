@@ -1,21 +1,30 @@
-
 <script setup>
-import { ArrowLeft, FileText, Clock } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { ArrowLeft, FileText, Clock, CheckCircle2, LoaderCircle } from 'lucide-vue-next'
 
-defineProps({
-  title: String,
-  description: String,
-  date: String,
-  id: [String, Number],
-  status: {
-    type: String,
-    default: 'completed'
-  }
+const props = defineProps({
+  title: { type: String, default: 'بدون عنوان' },
+  description: { type: String, default: '' },
+  date: { type: String, default: '' },
+  id: { type: [String, Number], required: true },
+  status: { type: String, default: 'completed' },
+})
+
+const statusLabel = computed(() => {
+  if (props.status === 'processing') return 'در حال پردازش'
+  if (props.status === 'failed') return 'ناموفق'
+  return 'تکمیل‌شده'
+})
+
+const statusIcon = computed(() => {
+  if (props.status === 'processing') return LoaderCircle
+  if (props.status === 'failed') return Clock
+  return CheckCircle2
 })
 </script>
 
 <template>
-  <RouterLink :to="`/analysis/${id}`" class="analysis-card">
+  <RouterLink :to="`/analysis/${id}`" class="analysis-card" :aria-label="`مشاهده پیش‌نمایش تحلیل ${title}`">
     <div class="analysis-card-icon">
       <FileText :size="21" />
     </div>
@@ -23,7 +32,7 @@ defineProps({
     <div class="analysis-card-content">
       <strong>{{ title }}</strong>
       <p>{{ description }}</p>
-      <span class="analysis-date">
+      <span v-if="date" class="analysis-date">
         <Clock :size="13" />
         {{ date }}
       </span>
@@ -31,7 +40,8 @@ defineProps({
 
     <div class="analysis-card-action">
       <span :class="['status-badge', status]">
-        {{ status === 'completed' ? 'تکمیل شده' : 'در حال پردازش' }}
+        <component :is="statusIcon" :size="13" />
+        {{ statusLabel }}
       </span>
       <ArrowLeft :size="18" />
     </div>
