@@ -5,4 +5,4 @@ class PapersConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.papers"
     label = "papers"
-    verbose_name = "Papers"
+    verbose_name = "مدیریت مقالات"
