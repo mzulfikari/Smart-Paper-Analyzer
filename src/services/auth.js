@@ -58,3 +58,10 @@ export function setAuthenticatedUser(user) {
 export function hasSession() {
   return Boolean(getAccessToken() || getRefreshToken());
 }
+
+if (typeof window !== "undefined") {
+  window.addEventListener("spa:auth-expired", () => {
+    authState.user = null;
+    authState.ready = true;
+  });
+}
