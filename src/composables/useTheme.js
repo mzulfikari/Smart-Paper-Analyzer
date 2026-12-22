@@ -83,8 +83,11 @@ if (typeof window !== 'undefined') {
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null
 
-  mediaQuery?.addEventListener?.('change', applyPreferences)
-  mediaQuery?.addListener?.(applyPreferences)
+  if (typeof mediaQuery?.addEventListener === 'function') {
+    mediaQuery.addEventListener('change', applyPreferences)
+  } else {
+    mediaQuery?.addListener?.(applyPreferences)
+  }
 
   watch(
     preferences,
