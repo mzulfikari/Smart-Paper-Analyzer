@@ -16,8 +16,16 @@ import {
   Rows3,
 } from 'lucide-vue-next'
 import { useTheme } from '../composables/useTheme'
+import { useRouter } from 'vue-router'
+import { authState, signOut } from '../services/auth'
 
 const { preferences, update, reset } = useTheme()
+const router = useRouter()
+
+async function logout() {
+  await signOut()
+  await router.replace({ name: 'login' })
+}
 const showResetConfirm = ref(false)
 const resetTrigger = ref(null)
 const resetCancelButton = ref(null)
@@ -231,7 +239,7 @@ const accents = [
             <Info :size="18" />
             <span>
               تنظیمات ظاهری بلافاصله اعمال و در همین مرورگر ذخیره می‌شوند.
-              ترجیحات تحلیل نیز ذخیره شده‌اند؛ اعمال آن‌ها روی خروجی هوش مصنوعی پس از اتصال Backend و تعریف قرارداد API فعال خواهد شد.
+              ترجیحات تحلیل برای درخواست‌های بعدی نگهداری می‌شوند؛ اجرای تحلیل وابسته به پیکربندی ارائه‌دهنده هوش مصنوعی در Backend است.
             </span>
           </div>
         </section>
@@ -241,14 +249,16 @@ const accents = [
             <div class="settings-heading-icon"><UserRound :size="20" /></div>
             <div>
               <h2 id="account-title">حساب کاربری و امنیت</h2>
-              <p>امکانات مدیریت حساب پس از پیاده‌سازی احراز هویت فعال می‌شوند.</p>
+              <p>اطلاعات حساب تأییدشده و کنترل خروج از نشست فعلی.</p>
             </div>
           </div>
           <div class="account-placeholder">
             <div class="account-placeholder-icon"><ShieldCheck :size="23" /></div>
             <div>
-              <strong>مدیریت حساب هنوز فعال نشده است</strong>
-              <p>پس از پیاده‌سازی احراز هویت در Django، پروفایل، تغییر رمز عبور و مدیریت نشست‌های فعال در این بخش قرار می‌گیرند.</p>
+              <strong>{{ [authState.user?.first_name, authState.user?.last_name].filter(Boolean).join(' ') || authState.user?.username }}</strong>
+              <p>{{ authState.user?.email }} · حساب تأییدشده</p>
+              <p>خروج از نشست فعلی، دسترسی این مرورگر به حساب را پاک می‌کند.</p>
+              <button class="secondary-button" type="button" @click="logout">خروج از حساب</button>
             </div>
           </div>
         </section>
