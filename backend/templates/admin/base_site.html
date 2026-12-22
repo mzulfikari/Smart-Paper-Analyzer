@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% load static i18n %}
+
+{% block title %}{% if title %}{{ title }} | {% endif %}مرکز مدیریت Smart Paper Analyzer{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/smart_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name" class="spa-brand">
+    <span class="spa-brand-mark">S</span>
+    <span>
+      <strong>Smart Paper Analyzer</strong>
+      <small>مرکز مدیریت سامانه تحلیل مقالات</small>
+    </span>
+  </div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
