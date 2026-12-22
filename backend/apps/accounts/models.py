@@ -21,9 +21,9 @@ class EmailVerificationCode(models.Model):
         verbose_name = _("کد تأیید ایمیل")
         verbose_name_plural = _("کدهای تأیید ایمیل")
         ordering = ("-created_at",)
-        indexes = [
+        indexes = [  # noqa: RUF012
             models.Index(fields=("user", "-created_at"), name="email_otp_user_created_idx"),
-        ]  # noqa: RUF012
+        ]
 
     @property
     def is_usable(self):
