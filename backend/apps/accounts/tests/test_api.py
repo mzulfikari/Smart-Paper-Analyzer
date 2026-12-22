@@ -94,3 +94,25 @@ class AccountAPITests(TestCase):
     def test_current_user_endpoint_requires_authentication(self):
         response = self.client.get("/api/auth/me/")
         self.assertEqual(response.status_code, 401)
+
+    def test_logout_blacklists_refresh_token(self):
+        self.register()
+        self.client.post(
+            "/api/auth/verify-email/",
+            {"email": "researcher@example.com", "code": self.get_code()},
+            format="json",
+        )
+        tokens = self.client.post(
+            "/api/auth/token/",
+            {"username": "new-researcher", "password": "Strong-Pass-2026!"},
+            format="json",
+        ).data
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
+        logout = self.client.post(
+            "/api/auth/logout/", {"refresh": tokens["refresh"]}, format="json"
+        )
+        self.assertEqual(logout.status_code, 205)
+        refresh = self.client.post(
+            "/api/auth/token/refresh/", {"refresh": tokens["refresh"]}, format="json"
+        )
+        self.assertEqual(refresh.status_code, 401)
