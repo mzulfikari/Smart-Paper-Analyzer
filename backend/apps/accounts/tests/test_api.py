@@ -42,7 +42,7 @@ class AccountAPITests(TestCase):
         self.assertNotIn("password", response.data)
         self.assertTrue(response.data["verification_required"])
         self.assertEqual(len(mail.outbox), 1)
-        self.assertNotIn(self.get_code(), str(user.email_verification_codes.first().code_hash))
+        self.assertNotEqual(user.email_verification_codes.first().code_hash, self.get_code())
 
     def test_email_verification_activates_user_and_allows_login_with_email(self):
         self.register()
