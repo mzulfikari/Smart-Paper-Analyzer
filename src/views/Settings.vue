@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue'
 import {
   Check,
   RotateCcw,
@@ -17,6 +18,12 @@ import {
 import { useTheme } from '../composables/useTheme'
 
 const { preferences, update, reset } = useTheme()
+const showResetConfirm = ref(false)
+
+function confirmReset() {
+  reset()
+  showResetConfirm.value = false
+}
 
 const themeOptions = [
   { value: 'light', label: 'روشن', hint: 'پس‌زمینه روشن و خوانا', icon: Sun },
@@ -40,7 +47,7 @@ const accents = [
           <h1>تنظیمات</h1>
           <p>ظاهر محیط پژوهشی و نحوه نمایش تحلیل‌ها را مطابق نیاز خود تنظیم کنید.</p>
         </div>
-        <button class="secondary-button reset-button" type="button" @click="reset">
+        <button class="secondary-button reset-button" type="button" @click="showResetConfirm = true">
           <RotateCcw :size="16" />
           بازنشانی تنظیمات
         </button>
@@ -244,6 +251,30 @@ const accents = [
           تنظیمات ظاهری به‌صورت خودکار در همین مرورگر ذخیره می‌شوند.
         </div>
       </div>
+    </div>
+
+    <div
+      v-if="showResetConfirm"
+      class="settings-dialog-backdrop"
+      role="presentation"
+      @click.self="showResetConfirm = false"
+      @keydown.esc="showResetConfirm = false"
+    >
+      <section
+        class="settings-confirm-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reset-dialog-title"
+        aria-describedby="reset-dialog-description"
+      >
+        <div class="settings-confirm-icon"><RotateCcw :size="21" /></div>
+        <h2 id="reset-dialog-title">بازنشانی تنظیمات؟</h2>
+        <p id="reset-dialog-description">تمام ترجیحات ظاهری و تنظیمات تحلیل به مقادیر پیش‌فرض برمی‌گردند. این تغییر فقط روی همین مرورگر اعمال می‌شود.</p>
+        <div class="settings-confirm-actions">
+          <button class="secondary-button" type="button" @click="showResetConfirm = false">انصراف</button>
+          <button class="primary-button" type="button" @click="confirmReset">بازنشانی تنظیمات</button>
+        </div>
+      </section>
     </div>
   </div>
 </template>
