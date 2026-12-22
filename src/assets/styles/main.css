@@ -325,3 +325,31 @@ button,input,textarea,select { line-height:1.6; }
   .demo-disclaimer { align-items:flex-start; }
   .demo-label { margin-inline-start:auto; }
 }
+
+
+.upload-pick-button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:.625rem;
+  width:100%;
+  min-height:12rem;
+  padding:1.5rem;
+  border:0;
+  background:transparent;
+  color:var(--text);
+  text-align:center;
+}
+.upload-pick-button strong {
+  font-size:var(--font-size-md);
+  font-weight:var(--font-weight-bold);
+}
+.upload-pick-button > span:not(.upload-icon) {
+  color:var(--muted);
+  font-size:var(--font-size-sm);
+  line-height:1.8;
+}
+.upload-pick-button .upload-limit { margin-top:.125rem; }
+.change-file { padding:.55rem .8rem; font-size:var(--font-size-xs); white-space:nowrap; }
+.selected-file { cursor:default; }
