@@ -43,21 +43,13 @@ function onDrop(event) {
 }
 
 function openPicker() {
-  if (!selectedFile.value) inputRef.value?.click()
-}
-
-function onZoneKeydown(event) {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    openPicker()
-  }
+  inputRef.value?.click()
 }
 
 function setMode(mode) {
   if (inputMode.value === mode) return
   inputMode.value = mode
   errorMessage.value = ''
-
   selectedFile.value = null
   textContent.value = ''
   if (inputRef.value) inputRef.value.value = ''
@@ -81,21 +73,11 @@ function removeFile() {
 <template>
   <div class="uploader-wrapper">
     <div class="upload-tabs" role="group" aria-label="روش ورود مقاله">
-      <button
-        type="button"
-        :class="{ active: inputMode === 'file' }"
-        :aria-pressed="inputMode === 'file'"
-        @click="setMode('file')"
-      >
+      <button type="button" :class="{ active: inputMode === 'file' }" :aria-pressed="inputMode === 'file'" @click="setMode('file')">
         <UploadCloud :size="17" />
         بارگذاری PDF
       </button>
-      <button
-        type="button"
-        :class="{ active: inputMode === 'text' }"
-        :aria-pressed="inputMode === 'text'"
-        @click="setMode('text')"
-      >
+      <button type="button" :class="{ active: inputMode === 'text' }" :aria-pressed="inputMode === 'text'" @click="setMode('text')">
         <FileText :size="17" />
         ورود متن
       </button>
@@ -105,30 +87,20 @@ function removeFile() {
       v-if="inputMode === 'file'"
       class="upload-zone"
       :class="{ 'has-file': selectedFile, 'is-dragging': isDragging }"
-      role="button"
-      tabindex="0"
-      :aria-label="selectedFile ? 'فایل انتخاب شده؛ برای تغییر فایل کلیک کنید' : 'انتخاب یا رها کردن فایل PDF'"
-      @keydown="onZoneKeydown"
       @dragenter.prevent="isDragging = true"
       @dragover.prevent="isDragging = true"
       @dragleave.prevent="isDragging = false"
       @drop.prevent="onDrop"
-      @click="openPicker"
     >
-      <input
-        ref="inputRef"
-        type="file"
-        accept=".pdf,application/pdf"
-        class="visually-hidden"
-        aria-label="انتخاب فایل PDF"
-        @change="onFileChange"
-      />
+      <input ref="inputRef" type="file" accept=".pdf,application/pdf" class="visually-hidden" aria-label="انتخاب فایل PDF" @change="onFileChange" />
 
       <template v-if="!selectedFile">
-        <div class="upload-icon"><UploadCloud :size="31" /></div>
-        <h3>فایل مقاله خود را اینجا قرار دهید</h3>
-        <p>فایل PDF را بکشید و رها کنید یا برای انتخاب کلیک کنید.</p>
-        <span class="upload-limit">حداکثر حجم فایل: ۲۰ مگابایت</span>
+        <button type="button" class="upload-pick-button" @click="openPicker">
+          <span class="upload-icon"><UploadCloud :size="31" /></span>
+          <strong>فایل مقاله خود را اینجا قرار دهید</strong>
+          <span>فایل PDF را بکشید و رها کنید یا برای انتخاب کلیک کنید.</span>
+          <small class="upload-limit">حداکثر حجم فایل: ۲۰ مگابایت</small>
+        </button>
       </template>
 
       <div v-else class="selected-file">
@@ -137,12 +109,8 @@ function removeFile() {
           <strong>{{ selectedFile.name }}</strong>
           <span>{{ (selectedFile.size / 1024 / 1024).toFixed(2) }} MB</span>
         </div>
-        <button
-          type="button"
-          class="remove-file"
-          aria-label="حذف فایل انتخاب‌شده"
-          @click.stop="removeFile"
-        >
+        <button type="button" class="secondary-button change-file" @click="openPicker">تغییر فایل</button>
+        <button type="button" class="remove-file" aria-label="حذف فایل انتخاب‌شده" @click="removeFile">
           <X :size="18" />
         </button>
       </div>
@@ -150,12 +118,7 @@ function removeFile() {
 
     <div v-else class="text-entry">
       <label class="field-label" for="article-text">متن مقاله یا چکیده</label>
-      <textarea
-        id="article-text"
-        v-model="textContent"
-        placeholder="متن مقاله یا چکیده علمی خود را اینجا وارد کنید..."
-        @input="updateText"
-      ></textarea>
+      <textarea id="article-text" v-model="textContent" placeholder="متن مقاله یا چکیده علمی خود را اینجا وارد کنید..." @input="updateText"></textarea>
       <span>{{ textContent.length.toLocaleString('fa-IR') }} کاراکتر</span>
     </div>
 
