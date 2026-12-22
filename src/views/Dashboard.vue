@@ -8,6 +8,7 @@ import {
   Clock3,
   FileSearch,
   FileText,
+  Info,
   Plus,
   ShieldCheck,
   Sparkles,
