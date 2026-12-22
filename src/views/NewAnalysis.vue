@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-vue-next'
 import FileUploader from '../components/FileUploader.vue'
+import '../assets/styles/new-analysis.css'
 
 const selectedFile = ref(null)
 const articleText = ref('')
