@@ -25,5 +25,7 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Frontend source QA
+        run: npm run qa:source
       - name: Build frontend
         run: npm run build
