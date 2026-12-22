@@ -54,6 +54,7 @@ function clearFilters() {
           <option value="all">همه وضعیت‌ها</option>
           <option value="completed">تکمیل‌شده</option>
           <option value="processing">در حال پردازش</option>
+          <option value="failed">ناموفق</option>
         </select>
       </label>
       <span class="history-count">{{ filteredItems.length.toLocaleString('fa-IR') }} تحلیل</span>
