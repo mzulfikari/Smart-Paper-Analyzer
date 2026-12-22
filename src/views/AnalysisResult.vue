@@ -1,49 +1,103 @@
-
 <script setup>
-import { ref } from 'vue'
-import { useRoute } from 'vue-router'
-import { FileText, Download, ChevronDown, Quote } from 'lucide-vue-next'
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
+import { FileText, ChevronLeft, Quote, Info, RefreshCw, ShieldCheck } from "lucide-vue-next";
+import { useTheme } from "../composables/useTheme";
+import api, { getApiErrorMessage } from "../services/api";
 
-const route = useRoute()
-const activeSection = ref(0)
+const route = useRoute();
+const activeSection = ref(0);
+const { preferences } = useTheme();
+const analysis = ref(null);
+const paper = ref(null);
+const loading = ref(true);
+const error = ref("");
+let pollTimer = null;
 
-const sections = [
-  {
-    title: 'مسئله پژوهش',
-    english: 'Research Problem',
-    content: 'این پژوهش به بررسی چالش‌ها و مسائل اصلی در استفاده از هوش مصنوعی در حوزه سلامت می‌پردازد.',
-    evidence: 'Artificial intelligence has emerged as a promising technology in healthcare...',
-    page: 2
-  },
-  {
-    title: 'اهداف پژوهش',
-    english: 'Research Objectives',
-    content: 'هدف اصلی مقاله بررسی تأثیر فناوری‌های هوش مصنوعی بر بهبود کیفیت خدمات پزشکی است.',
-    evidence: 'This study aims to investigate the impact of AI technologies...',
-    page: 3
-  },
-  {
-    title: 'روش‌شناسی',
-    english: 'Methodology',
-    content: 'مطالعه از روش مرور نظام‌مند منابع علمی برای بررسی پژوهش‌های پیشین استفاده کرده است.',
-    evidence: 'A systematic review methodology was adopted...',
-    page: 4
-  },
-  {
-    title: 'یافته‌های اصلی',
-    english: 'Main Findings',
-    content: 'نتایج نشان می‌دهد هوش مصنوعی می‌تواند در تشخیص و پیش‌بینی بیماری‌ها نقش مؤثری داشته باشد.',
-    evidence: 'The findings indicate significant improvements in diagnostic accuracy...',
-    page: 8
-  },
-  {
-    title: 'محدودیت‌ها',
-    english: 'Limitations',
-    content: 'محدودیت‌های این مطالعه شامل محدودیت داده‌ها و تفاوت در روش‌های ارزیابی پژوهش‌های بررسی‌شده است.',
-    evidence: 'The study is limited by the availability of consistent datasets...',
-    page: 11
+const sectionDefinitions = [
+  ["research_problem", "مسئله پژوهش", "Research Problem"],
+  ["research_objectives", "اهداف پژوهش", "Research Objectives"],
+  ["methodology", "روش‌شناسی", "Methodology"],
+  ["main_findings", "یافته‌های اصلی", "Main Findings"],
+  ["limitations", "محدودیت‌ها", "Limitations"],
+];
+
+const sections = computed(() => {
+  const result = analysis.value?.result;
+  if (!result) return [];
+  return sectionDefinitions.map(([key, title, english]) => {
+    const data = result[key] || {};
+    if (key !== "limitations") {
+      return {
+        key, title, english, status: data.status || "unclear",
+        summary: data.summary || "",
+        evidence: data.evidence || [],
+      };
+    }
+    const author = (data.author_stated || []).map((item) => ({ ...item, source: "ذکرشده توسط نویسنده" }));
+    const inferred = (data.model_inferred || []).map((item) => ({ ...item, source: "برداشت مدل" }));
+    return {
+      key, title, english, status: data.status || "unclear",
+      summary: [...author, ...inferred].map((item) => item.summary).filter(Boolean).join("\n\n"),
+      evidence: [...author, ...inferred].flatMap((item) => (item.evidence || []).map((evidence) => ({ ...evidence, source: item.source }))),
+    };
+  });
+});
+
+const currentSection = computed(() => sections.value[activeSection.value] || null);
+const analysisStatusLabel = computed(() => ({
+  pending: "در انتظار پردازش", processing: "در حال پردازش",
+  completed: "تکمیل‌شده", failed: "ناموفق",
+})[analysis.value?.status] || "نامشخص");
+
+function sectionStatus(status) {
+  return ({ reported: "در متن مقاله گزارش شده", not_reported: "در مقاله گزارش نشده", unclear: "اطلاعات نامشخص است" })[status] || "وضعیت نامشخص";
+}
+
+function goToSection(index) {
+  activeSection.value = Math.min(Math.max(index, 0), Math.max(sections.value.length - 1, 0));
+}
+
+async function loadAnalysis() {
+  loading.value = true;
+  error.value = "";
+  try {
+    const response = await api.get(`/analyses/${route.params.id}/`);
+    analysis.value = response.data;
+    const paperResponse = await api.get(`/papers/${response.data.paper_id}/`);
+    paper.value = paperResponse.data;
+    if (analysis.value.status === "completed" || analysis.value.status === "failed") {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  } catch (exception) {
+    error.value = getApiErrorMessage(exception);
+  } finally {
+    loading.value = false;
   }
-]
+}
+
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(() => {
+    if (["pending", "processing"].includes(analysis.value?.status)) loadAnalysis();
+    else {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }, 5000);
+}
+
+onMounted(async () => {
+  await loadAnalysis();
+  if (["pending", "processing"].includes(analysis.value?.status)) startPolling();
+});
+watch(() => route.params.id, async () => {
+  activeSection.value = 0;
+  await loadAnalysis();
+  if (["pending", "processing"].includes(analysis.value?.status)) startPolling();
+});
+onUnmounted(() => { if (pollTimer) clearInterval(pollTimer); });
 </script>
 
 <template>
@@ -51,85 +105,55 @@ const sections = [
     <div class="page-intro result-intro">
       <span class="eyebrow"><FileText :size="15" /> گزارش تحلیل</span>
       <h1>نتیجه تحلیل مقاله</h1>
-      <p>شناسه تحلیل: #{{ route.params.id }}</p>
+      <p>شناسه تحلیل: {{ route.params.id }}</p>
     </div>
 
-    <div class="result-summary">
-      <div class="result-file-icon"><FileText :size="26" /></div>
-      <div>
-        <strong>Artificial Intelligence in Healthcare</strong>
-        <p>مقاله علمی · زبان انگلیسی · ۱۲ صفحه</p>
+    <p v-if="error" class="dashboard-load-error" role="alert">{{ error }}</p>
+    <div v-if="loading && !analysis" class="dashboard-empty-state">در حال دریافت گزارش تحلیل...</div>
+    <template v-else-if="analysis">
+      <div class="result-summary">
+        <div class="result-file-icon"><FileText :size="26" /></div>
+        <div><strong>{{ paper?.title || "مقاله پژوهشی" }}</strong><p>گزارش ساختاریافته · پنج محور تحلیل</p></div>
+        <span class="status-badge" :class="analysis.status">{{ analysisStatusLabel }}</span>
       </div>
-      <span class="status-badge completed">تحلیل تکمیل شده</span>
-    </div>
 
-    <div class="result-layout">
-      <aside class="result-navigation">
-        <h3>بخش‌های تحلیل</h3>
+      <div v-if="analysis.status === 'pending' || analysis.status === 'processing'" class="result-state-message" role="status">
+        <RefreshCw :size="20" /><div><strong>تحلیل در حال انجام است</strong><p>این صفحه به‌صورت خودکار وضعیت درخواست را به‌روزرسانی می‌کند.</p></div>
+      </div>
+      <div v-else-if="analysis.status === 'failed'" class="result-state-message result-state-error" role="alert">
+        <Info :size="20" /><div><strong>اجرای تحلیل ناموفق بود</strong><p>کد خطا: {{ analysis.error_code || "نامشخص" }}. می‌توانید بعداً درخواست جدیدی ثبت کنید.</p></div>
+      </div>
+      <div v-else-if="analysis.status === 'completed' && sections.length" class="result-layout">
+        <aside class="result-navigation" aria-label="بخش‌های گزارش">
+          <h3>بخش‌های تحلیل</h3>
+          <button v-for="(section, index) in sections" :key="section.key" type="button"
+            :class="{ active: activeSection === index }" :aria-current="activeSection === index ? 'step' : undefined"
+            @click="goToSection(index)"><span>{{ (index + 1).toLocaleString("fa-IR") }}</span>{{ section.title }}</button>
+        </aside>
 
-        <button
-          v-for="(section, index) in sections"
-          :key="section.english"
-          :class="{ active: activeSection === index }"
-          @click="activeSection = index"
-        >
-          <span>{{ index + 1 }}</span>
-          {{ section.title }}
-        </button>
-      </aside>
-
-      <section class="result-content">
-        <template v-for="(section, index) in sections" :key="section.english">
-          <article v-if="activeSection === index" class="result-section">
-            <div class="result-section-heading">
-              <div>
-                <span>بخش {{ index + 1 }} از ۵</span>
-                <h2>{{ section.title }}</h2>
-                <p>{{ section.english }}</p>
+        <section class="result-content" aria-live="polite">
+          <article v-if="currentSection" class="result-section">
+            <div class="result-section-heading"><div><span>بخش {{ (activeSection + 1).toLocaleString("fa-IR") }} از ۵</span><h2>{{ currentSection.title }}</h2><p>{{ currentSection.english }}</p></div></div>
+            <div class="result-text"><h3>خلاصه تحلیل</h3><p v-if="currentSection.summary">{{ currentSection.summary }}</p><p v-else>{{ sectionStatus(currentSection.status) }}</p></div>
+            <div class="result-section-status"><ShieldCheck :size="16" /> {{ sectionStatus(currentSection.status) }}</div>
+            <div v-if="preferences.showEvidence && currentSection.evidence.length" class="evidence-box">
+              <div class="evidence-heading"><Quote :size="19" /><strong>شواهد از متن مقاله</strong></div>
+              <div v-for="(item, index) in currentSection.evidence" :key="index" class="result-evidence-item">
+                <blockquote>{{ item.quote }}</blockquote>
+                <span v-if="preferences.showPageNumbers && item.page_number" class="page-reference">صفحه {{ item.page_number.toLocaleString("fa-IR") }}</span>
+                <small v-if="item.source">{{ item.source }}</small>
               </div>
-
-              <button class="icon-button" aria-label="دانلود">
-                <Download :size="19" />
-              </button>
             </div>
-
-            <div class="result-text">
-              <h3>خلاصه تحلیل</h3>
-              <p>{{ section.content }}</p>
-            </div>
-
-            <div class="evidence-box">
-              <div class="evidence-heading">
-                <Quote :size="19" />
-                <strong>شواهد از متن مقاله</strong>
-              </div>
-
-              <blockquote>{{ section.evidence }}</blockquote>
-              <span class="page-reference">صفحه {{ section.page }}</span>
-            </div>
-
+            <p v-else-if="preferences.showEvidence" class="result-no-evidence"><Info :size="16" /> برای این بخش شاهد مستقیمی در خروجی ثبت نشده است.</p>
             <div class="result-navigation-actions">
-              <button
-                class="secondary-button"
-                :disabled="activeSection === 0"
-                @click="activeSection--"
-              >
-                بخش قبلی
-              </button>
-
-              <button
-                class="primary-button"
-                :disabled="activeSection === 4"
-                @click="activeSection++"
-              >
-                بخش بعدی
-                <ChevronDown :size="17" />
-              </button>
+              <button class="secondary-button" type="button" :disabled="activeSection === 0" @click="goToSection(activeSection - 1)">بخش قبلی</button>
+              <button class="primary-button" type="button" :disabled="activeSection === sections.length - 1" @click="goToSection(activeSection + 1)">بخش بعدی <ChevronLeft :size="17" /></button>
             </div>
           </article>
-        </template>
-      </section>
-    </div>
+        </section>
+      </div>
+      <div v-else-if="analysis.status === 'completed'" class="result-state-message"><Info :size="20" /><div><strong>ساختار گزارش در دسترس نیست</strong><p>نتیجه ذخیره‌شده با قرارداد فعلی پنج‌بخشی سازگار نیست.</p></div></div>
+    </template>
+    <div v-if="analysis" class="result-refresh-row"><button type="button" class="secondary-button" @click="loadAnalysis"><RefreshCw :size="15" /> به‌روزرسانی وضعیت</button></div>
   </div>
 </template>
-                                                                                                                

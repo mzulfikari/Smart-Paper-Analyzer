@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if title %}{{ title }} | {% endif %}Smart Paper Analyzer{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/smart_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name" class="spa-admin-brand">
+    <strong>Smart Paper Analyzer</strong>
+    <span>مرکز مدیریت سامانه</span>
+  </div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

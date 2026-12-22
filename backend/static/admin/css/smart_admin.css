@@ -1,0 +1,27 @@
+:root {
+  --spa-navy: #14243d;
+  --spa-blue: #315f88;
+  --spa-border: #dce3eb;
+}
+html, body { direction: rtl; }
+body, input, textarea, select, button { font-family: Vazirmatn, Tahoma, Arial, sans-serif; }
+#header { background: var(--spa-navy); color: #fff; padding: 12px 24px; }
+#branding { display: flex; align-items: center; min-height: 34px; }
+.spa-admin-brand { display: flex; align-items: baseline; gap: 12px; color: #fff; }
+.spa-admin-brand strong { font-size: 15px; font-weight: 700; }
+.spa-admin-brand span { color: #c5d2e0; font-size: 12px; }
+#user-tools { color: #dbe5ef; }
+#user-tools a { color: #fff; }
+#content { padding: 24px; }
+#nav-sidebar { border-left: 1px solid var(--spa-border); border-right: 0; }
+.module, .inline-group { border: 1px solid var(--spa-border); border-radius: 7px; overflow: hidden; }
+.module h2, .module caption, .inline-group h2 { background: #edf2f7; color: var(--spa-navy); }
+a:link, a:visited { color: var(--spa-blue); }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 5px; }
+.button.default, input[type=submit].default { background: var(--spa-blue); }
+#changelist-filter { border-radius: 7px; }
+#changelist table thead th { background: #edf2f7; }
+@media (max-width: 767px) {
+  #content { padding: 14px; }
+  .spa-admin-brand { align-items: flex-start; flex-direction: column; gap: 2px; }
+}
