@@ -161,7 +161,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 :root[data-theme='dark'][data-accent='indigo'] { --primary:#a69cff; --primary-dark:#8174e9; --primary-soft:#302d58; }
 :root[data-theme='dark'][data-accent='teal'] { --primary:#65d2cc; --primary-dark:#35aaa5; --primary-soft:#173d42; }
 
-html { font-size:16px; }
+html { font-size:100%; }
 body {
   font-family:var(--font-family);
   font-size:var(--font-size-md);
@@ -380,4 +380,58 @@ button,input,textarea,select { line-height:1.6; }
   color:var(--muted);
   font-size:var(--font-size-md);
   line-height:1.9;
+}
+
+
+/* Settings confirmation dialog */
+.settings-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(5, 15, 30, .58);
+  backdrop-filter: blur(4px);
+}
+.settings-confirm-dialog {
+  width: min(100%, 27rem);
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .22);
+}
+.settings-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.settings-confirm-dialog h2 {
+  margin: 0 0 .5rem;
+  font-size: var(--font-size-lg);
+}
+.settings-confirm-dialog p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.9;
+}
+.settings-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .625rem;
+  margin-top: 1.5rem;
+}
+.settings-confirm-actions button { min-height: 2.65rem; }
+@media (max-width: 420px) {
+  .settings-confirm-actions { flex-direction: column-reverse; }
+  .settings-confirm-actions button { width: 100%; }
 }
