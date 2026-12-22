@@ -7,12 +7,14 @@ import {
 } from "lucide-vue-next";
 import FileUploader from "../components/FileUploader.vue";
 import api, { getApiErrorMessage } from "../services/api";
+import { useTheme } from "../composables/useTheme";
 import "../assets/styles/new-analysis.css";
 
 const router = useRouter();
+const { preferences } = useTheme();
 const selectedFile = ref(null);
 const articleText = ref("");
-const language = ref("auto");
+const language = ref(preferences.analysisLanguage || "auto");
 const title = ref("");
 const statusMessage = ref("");
 const messageType = ref("info");
