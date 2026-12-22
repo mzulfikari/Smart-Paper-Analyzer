@@ -4,7 +4,6 @@ from rest_framework import serializers
 
 from apps.papers.models import Paper
 
-
 MAX_PDF_SIZE = 20 * 1024 * 1024
 MAX_TEXT_LENGTH = 200_000
 MIN_TEXT_LENGTH = 80
