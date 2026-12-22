@@ -5,7 +5,7 @@ from apps.papers.models import Paper
 
 
 def admin_dashboard(request):
-    if not request.path.startswith("/admin/") or not request.user.is_authenticated:
+    if request.path != "/admin/" or not request.user.is_authenticated or not request.user.is_staff:
         return {}
 
     user_model = get_user_model()
