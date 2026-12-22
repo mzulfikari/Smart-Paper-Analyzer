@@ -27,4 +27,4 @@ class Migration(migrations.Migration):
                 "indexes": [models.Index(fields=["user", "-created_at"], name="email_otp_user_created_idx")],
             },
         ),
-    ]  # noqa: RUF012
+    ]
