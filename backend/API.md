@@ -16,6 +16,7 @@ Authorization: Bearer <access-token>
 | POST | `/api/auth/token/` | Obtain JWT access and refresh tokens using username or email |
 | POST | `/api/auth/token/refresh/` | Refresh an access token |
 | GET | `/api/auth/me/` | Return the authenticated user's profile |
+| POST | `/api/auth/logout/` | Blacklist the current refresh token |
 
 Registration accepts `username`, `email`, `password`, and optional `first_name` / `last_name`. New accounts remain inactive until email verification succeeds. The six-digit code is stored as a password hash, expires after the configured TTL (10 minutes by default), and allows at most five attempts. Resend requests are separated by a configurable cooldown (60 seconds by default). Passwords use Django's configured validators and password hasher.
 
@@ -27,7 +28,7 @@ Example verification payload:
 
 For local development, set `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` to print the email contents in backend logs. For real delivery, configure SMTP only in `backend/.env` or deployment secrets. Never put SMTP credentials in the frontend or Git.
 
-JWT access tokens expire after 15 minutes; refresh tokens expire after seven days. The frontend keeps the tokens in the current browser session and refreshes access tokens when needed. Client-side logout clears the current browser session; it does not revoke a previously issued refresh token server-side.
+JWT access tokens expire after 15 minutes; refresh tokens expire after seven days. The frontend keeps the tokens in the current browser session and refreshes access tokens when needed. Logout blacklists the submitted refresh token server-side. The frontend also clears the current browser session.
 
 ## Papers
 
