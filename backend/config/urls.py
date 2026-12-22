@@ -2,9 +2,9 @@ from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
 from django.utils.translation import gettext_lazy as _
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from apps.accounts.views import EmailOrUsernameTokenView
-from rest_framework_simplejwt.views import TokenRefreshView
 
 admin.site.site_header = _("مرکز مدیریت Smart Paper Analyzer")
 admin.site.site_title = _("مدیریت سامانه")
