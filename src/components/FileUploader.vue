@@ -168,7 +168,7 @@ function removeFile() {
         @input="updateText"
       ></textarea>
       <div class="na-text-meta">
-        <span>متن واردشده در مرورگر شما نگهداری می‌شود.</span>
+        <span>متن تا زمان ارسال در همین صفحه باقی می‌ماند.</span>
         <strong>{{ textContent.length.toLocaleString('fa-IR') }} / {{ MAX_TEXT_LENGTH.toLocaleString('fa-IR') }}</strong>
       </div>
     </div>
