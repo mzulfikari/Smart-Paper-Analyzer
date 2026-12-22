@@ -19,11 +19,12 @@ class AnalysisCreateSerializer(serializers.Serializer):
 
 class AnalysisSerializer(serializers.ModelSerializer):
     paper_id = serializers.UUIDField(read_only=True)
+    paper_title = serializers.CharField(source="paper.title", read_only=True)
 
     class Meta:
         model = Analysis
         fields = (
-            "id", "paper_id", "status", "scope", "result", "provider",
+            "id", "paper_id", "paper_title", "status", "scope", "result", "provider",
             "prompt_version", "input_characters", "error_code",
             "created_at", "updated_at", "started_at", "completed_at",
         )
