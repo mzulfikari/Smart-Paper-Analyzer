@@ -177,7 +177,7 @@ function prepareInput() {
             @file-error="handleFileError"
           />
 
-          <div v-if="statusMessage" class="na-feedback" :class="messageType" role="status" aria-live="polite">
+          <div v-if="statusMessage" class="na-feedback" :class="messageType" :role="messageType === 'error' ? 'alert' : 'status'" :aria-live="messageType === 'error' ? 'assertive' : 'polite'">
             <CheckCircle2 v-if="messageType === 'success'" :size="19" />
             <AlertCircle v-else-if="messageType === 'error'" :size="19" />
             <Info v-else :size="19" />
