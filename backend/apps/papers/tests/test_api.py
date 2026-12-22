@@ -56,9 +56,11 @@ class PaperAPITests(TestCase):
         )
 
     def test_create_pdf_paper_queues_extraction(self):
-        with patch("apps.papers.views.process_pdf_paper.delay") as mocked_delay:
-            with self.captureOnCommitCallbacks(execute=True):
-                response = self.client.post(
+        with (
+            patch("apps.papers.views.process_pdf_paper.delay") as mocked_delay,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            response = self.client.post(
                     "/api/papers/",
                     {"file": make_pdf(), "language": "en"},
                     format="multipart",
