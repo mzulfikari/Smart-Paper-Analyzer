@@ -76,9 +76,11 @@ class AccountAPITests(TestCase):
 
     def test_invalid_otp_is_rejected(self):
         self.register()
+        actual_code = self.get_code()
+        wrong_code = "000000" if actual_code != "000000" else "000001"
         response = self.client.post(
             "/api/auth/verify-email/",
-            {"email": "researcher@example.com", "code": "000000"},
+            {"email": "researcher@example.com", "code": wrong_code},
             format="json",
         )
         self.assertEqual(response.status_code, 400)
