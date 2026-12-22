@@ -14,19 +14,19 @@ def paper_upload_path(instance, filename):
 
 class Paper(models.Model):
     class SourceType(models.TextChoices):
-        PDF = "pdf", "PDF"
-        TEXT = "text", "Text"
+        PDF = "pdf", "فایل PDF"
+        TEXT = "text", "متن"
 
     class Language(models.TextChoices):
-        AUTO = "auto", "Automatic"
-        PERSIAN = "fa", "Persian"
-        ENGLISH = "en", "English"
+        AUTO = "auto", "خودکار"
+        PERSIAN = "fa", "فارسی"
+        ENGLISH = "en", "انگلیسی"
 
     class Status(models.TextChoices):
-        PENDING = "pending", "Pending"
-        PROCESSING = "processing", "Processing"
-        COMPLETED = "completed", "Completed"
-        FAILED = "failed", "Failed"
+        PENDING = "pending", "در انتظار پردازش"
+        PROCESSING = "processing", "در حال پردازش"
+        COMPLETED = "completed", "تکمیل‌شده"
+        FAILED = "failed", "ناموفق"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
