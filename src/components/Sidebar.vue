@@ -5,11 +5,16 @@ import { LayoutDashboard, FilePlus2, Files, Settings, BookOpen, X, Sparkles } fr
 defineProps({ open: Boolean })
 defineEmits(['close'])
 const route = useRoute()
+
 const menuItems = [
   { title: 'داشبورد', path: '/', icon: LayoutDashboard },
   { title: 'تحلیل مقاله جدید', path: '/analysis/new', icon: FilePlus2 },
-  { title: 'مقالات من', path: '/history', icon: Files },
+  { title: 'تاریخچه تحلیل‌ها', path: '/history', icon: Files },
 ]
+
+function isActive(path) {
+  return path === '/' ? route.path === '/' : route.path === path
+}
 </script>
 
 <template>
@@ -19,17 +24,24 @@ const menuItems = [
         <div class="brand-icon"><BookOpen :size="23" /></div>
         <div><strong>Smart Paper</strong><span>AI RESEARCH ASSISTANT</span></div>
       </RouterLink>
-      <button class="mobile-close icon-button" aria-label="بستن منو" @click="$emit('close')"><X :size="20" /></button>
+      <button class="mobile-close icon-button" type="button" aria-label="بستن منو" @click="$emit('close')">
+        <X :size="20" />
+      </button>
     </div>
 
     <div class="sidebar-label">فضای کاری</div>
     <nav class="sidebar-nav">
-      <RouterLink v-for="item in menuItems" :key="item.path" :to="item.path" class="nav-item"
-        :class="{ active: item.path === '/' ? route.path === '/' : route.path.startsWith(item.path) }" @click="$emit('close')">
-        <component :is="item.icon" :size="19" /><span>{{ item.title }}</span>
-      </RouterLink>
-      <RouterLink to="/history" class="nav-item" :class="{ active: route.path === '/history' }" @click="$emit('close')">
-        <Files :size="19" /><span>تاریخچه تحلیل‌ها</span>
+      <RouterLink
+        v-for="item in menuItems"
+        :key="item.path"
+        :to="item.path"
+        class="nav-item"
+        :class="{ active: isActive(item.path) }"
+        :aria-current="isActive(item.path) ? 'page' : undefined"
+        @click="$emit('close')"
+      >
+        <component :is="item.icon" :size="19" />
+        <span>{{ item.title }}</span>
       </RouterLink>
     </nav>
 
@@ -40,8 +52,15 @@ const menuItems = [
       <p>مقاله علمی را در پنج محور ساختاریافته بررسی کن.</p>
       <RouterLink to="/analysis/new" @click="$emit('close')">شروع تحلیل جدید</RouterLink>
     </div>
-    <RouterLink to="/settings" class="nav-item settings-link" :class="{ active: route.path.startsWith('/settings') }" @click="$emit('close')">
-      <Settings :size="19" /><span>تنظیمات</span>
+    <RouterLink
+      to="/settings"
+      class="nav-item settings-link"
+      :class="{ active: route.path.startsWith('/settings') }"
+      :aria-current="route.path.startsWith('/settings') ? 'page' : undefined"
+      @click="$emit('close')"
+    >
+      <Settings :size="19" />
+      <span>تنظیمات</span>
     </RouterLink>
     <div class="sidebar-bottom"><span class="status-dot"></span> نسخه آزمایشی پروژه</div>
   </aside>
