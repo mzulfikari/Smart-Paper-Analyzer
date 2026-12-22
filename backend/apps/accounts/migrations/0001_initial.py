@@ -1,13 +1,13 @@
 import django.conf
-from django.db import migrations, models
 import django.db.models.deletion
+from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
     initial = True
     dependencies = [
         migrations.swappable_dependency(django.conf.settings.AUTH_USER_MODEL),
-    ]
+    ]  # noqa: RUF012
     operations = [
         migrations.CreateModel(
             name="EmailVerificationCode",
@@ -27,4 +27,4 @@ class Migration(migrations.Migration):
                 "indexes": [models.Index(fields=["user", "-created_at"], name="email_otp_user_created_idx")],
             },
         ),
-    ]
+    ]  # noqa: RUF012
