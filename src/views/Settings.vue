@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import {
   Check,
   RotateCcw,
@@ -19,6 +19,13 @@ import { useTheme } from '../composables/useTheme'
 
 const { preferences, update, reset } = useTheme()
 const showResetConfirm = ref(false)
+const resetTrigger = ref(null)
+const resetCancelButton = ref(null)
+
+watch(showResetConfirm, async (isOpen) => {
+  await nextTick()
+  ;(isOpen ? resetCancelButton : resetTrigger).value?.focus()
+})
 
 function confirmReset() {
   reset()
@@ -47,7 +54,7 @@ const accents = [
           <h1>تنظیمات</h1>
           <p>ظاهر محیط پژوهشی و نحوه نمایش تحلیل‌ها را مطابق نیاز خود تنظیم کنید.</p>
         </div>
-        <button class="secondary-button reset-button" type="button" @click="showResetConfirm = true">
+        <button ref="resetTrigger" class="secondary-button reset-button" type="button" @click="showResetConfirm = true">
           <RotateCcw :size="16" />
           بازنشانی تنظیمات
         </button>
@@ -271,7 +278,7 @@ const accents = [
         <h2 id="reset-dialog-title">بازنشانی تنظیمات؟</h2>
         <p id="reset-dialog-description">تمام ترجیحات ظاهری و تنظیمات تحلیل به مقادیر پیش‌فرض برمی‌گردند. این تغییر فقط روی همین مرورگر اعمال می‌شود.</p>
         <div class="settings-confirm-actions">
-          <button class="secondary-button" type="button" @click="showResetConfirm = false">انصراف</button>
+          <button ref="resetCancelButton" class="secondary-button" type="button" @click="showResetConfirm = false">انصراف</button>
           <button class="primary-button" type="button" @click="confirmReset">بازنشانی تنظیمات</button>
         </div>
       </section>
