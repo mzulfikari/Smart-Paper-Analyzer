@@ -2,7 +2,7 @@ name: Backend, Frontend and Docker CI
 
 on:
   push:
-    branches: [main, feat/backend-foundation, feat/dockerization]
+    branches: [main, feat/backend-foundation, feat/dockerization, feat/paper-ingestion-api]
   pull_request:
     branches: [main]
 
