@@ -2,7 +2,7 @@
 import { Menu, Sun, Moon } from 'lucide-vue-next'
 import { useTheme } from '../composables/useTheme'
 
-defineProps({ title: String })
+defineProps({ title: String, sidebarOpen: { type: Boolean, default: false } })
 defineEmits(['toggle-sidebar'])
 const { isDark, update } = useTheme()
 </script>
@@ -10,7 +10,7 @@ const { isDark, update } = useTheme()
 <template>
   <header class="top-header">
     <div class="header-right">
-      <button class="icon-button mobile-menu" type="button" aria-label="باز کردن منو" @click="$emit('toggle-sidebar')">
+      <button class="icon-button mobile-menu" type="button" aria-label="باز کردن منو" aria-controls="app-sidebar" :aria-expanded="sidebarOpen" @click="$emit('toggle-sidebar')">
         <Menu :size="22" />
       </button>
       <div class="breadcrumb" aria-label="مسیر صفحه">
