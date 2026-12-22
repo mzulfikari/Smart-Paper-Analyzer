@@ -1,5 +1,62 @@
-# Vue 3 + Vite
+# Smart Paper Analyzer
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+دستیار هوشمند تحلیل و خلاصه‌سازی مقالات علمی با رابط کاربری Vue 3 و Vite.
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## وضعیت فعلی
+
+این مخزن در حال حاضر شامل Frontend است. رابط کاربری برای ورود مقاله، نمایش تاریخچه و مشاهده گزارش پنج‌بخشی آماده‌سازی شده است؛ داده‌های داشبورد و گزارش فعلاً نمونه نمایشی هستند.
+
+قابلیت‌های متصل به Backend هنوز فعال نیستند:
+- پردازش و ذخیره PDF
+- احراز هویت کاربران
+- اجرای تحلیل با GapGPT
+- ذخیره و بازیابی تاریخچه واقعی
+- اعمال تنظیمات تحلیل روی خروجی مدل
+
+## نیازمندی‌ها
+
+- Node.js 22.18 یا بالاتر از شاخه 22
+- npm
+
+## راه‌اندازی
+
+```bash
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+در Windows می‌توانید فایل `.env.example` را به `.env` کپی کنید و سپس مقدارهای موردنیاز را تغییر دهید.
+
+## متغیرهای محیطی
+
+| متغیر | توضیح | مقدار پیش‌فرض |
+|---|---|---|
+| `VITE_API_BASE_URL` | آدرس پایه Django REST API | `http://localhost:8000/api` |
+| `VITE_API_TIMEOUT_MS` | حداکثر زمان انتظار درخواست | `60000` |
+
+هیچ API Key یا اطلاعات محرمانه‌ای نباید در متغیرهای دارای پیشوند `VITE_` قرار بگیرد؛ این متغیرها در خروجی Frontend قابل مشاهده‌اند. کلید GapGPT باید فقط در محیط Backend نگهداری شود.
+
+## دستورات
+
+```bash
+npm run dev
+npm run build
+npm run preview
+```
+
+## ساختار کلی
+
+- `src/components`: کامپوننت‌های رابط کاربری
+- `src/composables`: منطق قابل استفاده مجدد، از جمله Theme و Preferences
+- `src/services`: تنظیمات و ابزارهای ارتباط با API
+- `src/views`: صفحات برنامه
+- `src/assets/styles`: Design System و استایل‌های سراسری
+
+## قرارداد API
+
+Endpointهای مقالات و تحلیل تا زمان نهایی‌شدن قرارداد Backend تعریف نشده‌اند. فایل `src/services/api.js` فقط کلاینت HTTP و مدیریت خطا را فراهم می‌کند؛ مسیرهای API پس از طراحی و تأیید قرارداد به آن اضافه خواهند شد.
+
+## بررسی خودکار
+
+GitHub Actions با اجرای `npm ci` و `npm run build`، صحت Build فرانت‌اند را در Push و Pull Request بررسی می‌کند.
