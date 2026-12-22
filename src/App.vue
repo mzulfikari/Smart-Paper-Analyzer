@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Sidebar from './components/Sidebar.vue'
 import Header from './components/Header.vue'
@@ -9,6 +9,13 @@ const sidebarOpen = ref(false)
 const pageTitle = computed(() => route.meta.title || 'Smart Paper Analyzer')
 
 watch(() => route.fullPath, () => { sidebarOpen.value = false })
+
+function handleGlobalKeydown(event) {
+  if (event.key === 'Escape' && sidebarOpen.value) sidebarOpen.value = false
+}
+
+onMounted(() => window.addEventListener('keydown', handleGlobalKeydown))
+onUnmounted(() => window.removeEventListener('keydown', handleGlobalKeydown))
 </script>
 
 <template>
@@ -16,7 +23,7 @@ watch(() => route.fullPath, () => { sidebarOpen.value = false })
     <Sidebar :open="sidebarOpen" @close="sidebarOpen = false" />
     <button v-if="sidebarOpen" class="sidebar-overlay" aria-label="بستن منو" @click="sidebarOpen = false"></button>
     <main class="main-content">
-      <Header :title="pageTitle" @toggle-sidebar="sidebarOpen = !sidebarOpen" />
+      <Header :title="pageTitle" :sidebar-open="sidebarOpen" @toggle-sidebar="sidebarOpen = !sidebarOpen" />
       <div class="page-container"><RouterView /></div>
       <footer class="app-footer">
         <span>Smart Paper Analyzer</span>
