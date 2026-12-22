@@ -38,15 +38,10 @@ async function loadHistory() {
   loading.value = true;
   error.value = "";
   try {
-    const [analysesResponse, papersResponse] = await Promise.all([
-      api.get("/analyses/"),
-      api.get("/papers/"),
-    ]);
-    const papers = papersResponse.data.results || [];
-    const titles = new Map(papers.map((paper) => [paper.id, paper.title]));
+    const analysesResponse = await api.get("/analyses/");
     items.value = (analysesResponse.data.results || []).map((analysis) => ({
       id: analysis.id,
-      title: titles.get(analysis.paper_id) || "مقاله پژوهشی",
+      title: analysis.paper_title || "مقاله پژوهشی",
       description: statusText(analysis.status),
       date: formatDate(analysis.created_at),
       status: analysis.status,
