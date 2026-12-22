@@ -54,7 +54,7 @@ async function loadDashboard() {
     processingCount.value = analyses.filter((item) => ["pending", "processing"].includes(item.status)).length;
     recentAnalyses.value = analyses.slice(0, 5).map((item) => ({
       id: item.id,
-      title: paperTitles.get(item.paper_id) || "مقاله پژوهشی",
+      title: item.paper_title || paperTitles.get(item.paper_id) || "مقاله پژوهشی",
       description: statusText(item.status),
       date: formatDate(item.created_at),
       status: item.status,
