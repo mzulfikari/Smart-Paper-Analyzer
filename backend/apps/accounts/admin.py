@@ -9,10 +9,6 @@ User._meta.verbose_name = _("کاربر")
 User._meta.verbose_name_plural = _("کاربران")
 Group._meta.verbose_name = _("گروه دسترسی")
 Group._meta.verbose_name_plural = _("گروه‌های دسترسی")
-admin.site._registry[Group].verbose_name = _("گروه دسترسی")
-admin.site._registry[Group].verbose_name_plural = _("گروه‌های دسترسی")
-admin.site._registry[User].verbose_name = _("کاربر")
-admin.site._registry[User].verbose_name_plural = _("کاربران")
 
 
 class UserAdmin(DjangoUserAdmin):
