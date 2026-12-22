@@ -18,7 +18,9 @@ function resetInputElement() {
 }
 
 function reportError(message) {
+  selectedFile.value = null
   errorMessage.value = message
+  emit('file-selected', null)
   emit('file-error', message)
 }
 
@@ -60,6 +62,8 @@ function onDrop(event) {
 }
 
 function openPicker() {
+  // Clearing the native input lets users re-select the same file after a failed attempt.
+  resetInputElement()
   inputRef.value?.click()
 }
 
