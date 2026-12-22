@@ -59,7 +59,7 @@ class Paper(models.Model):
         verbose_name = _("مقاله")
         verbose_name_plural = _("مقالات")
         ordering = ("-created_at",)
-        indexes = [
+        indexes = [  # noqa: RUF012
             models.Index(fields=("user", "-created_at"), name="paper_user_created_idx"),
             models.Index(fields=("status",), name="paper_status_idx"),
         ]

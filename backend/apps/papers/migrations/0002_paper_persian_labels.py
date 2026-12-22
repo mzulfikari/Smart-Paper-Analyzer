@@ -1,16 +1,17 @@
+import django.db.models.deletion
+
 from django.conf import settings
 from django.db import migrations, models
-import django.db.models.deletion
 
 import apps.papers.models
 
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies = [  # noqa: RUF012
         ("papers", "0001_initial"),
     ]
 
-    operations = [
+    operations = [  # noqa: RUF012
         migrations.AlterModelOptions(
             name="paper",
             options={

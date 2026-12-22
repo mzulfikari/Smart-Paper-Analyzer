@@ -1,5 +1,5 @@
 from . import base as base_settings
-from .base import *  # noqa: F403
+from .base import *
 
 DEBUG = False
 

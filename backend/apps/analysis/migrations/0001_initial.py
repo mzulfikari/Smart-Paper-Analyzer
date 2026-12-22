@@ -1,17 +1,19 @@
 import uuid
 
+import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
-import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
     initial = True
-    dependencies = [
+
+    dependencies = [  # noqa: RUF012
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
         ("papers", "0001_initial"),
     ]
-    operations = [
+
+    operations = [  # noqa: RUF012
         migrations.CreateModel(
             name="Analysis",
             fields=[

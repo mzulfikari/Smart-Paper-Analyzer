@@ -1,6 +1,10 @@
 from django.urls import path
 
-from apps.analysis.views import AnalysisDetailView, AnalysisListView, PaperAnalysisCreateView
+from apps.analysis.views import (
+    AnalysisDetailView,
+    AnalysisListView,
+    PaperAnalysisCreateView,
+)
 
 urlpatterns = [
     path("analyses/", AnalysisListView.as_view(), name="analysis-list"),

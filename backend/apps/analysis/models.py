@@ -52,7 +52,7 @@ class Analysis(models.Model):
         verbose_name = _("تحلیل مقاله")
         verbose_name_plural = _("تحلیل‌های مقالات")
         ordering = ("-created_at",)
-        indexes = [
+        indexes = [  # noqa: RUF012
             models.Index(fields=("requested_by", "-created_at"), name="analysis_user_created_idx"),
             models.Index(fields=("status",), name="analysis_status_idx"),
         ]

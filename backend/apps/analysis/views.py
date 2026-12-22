@@ -8,7 +8,10 @@ from rest_framework.views import APIView
 
 from apps.analysis.models import Analysis
 from apps.analysis.serializers import AnalysisCreateSerializer, AnalysisSerializer
-from apps.analysis.services.orchestrator import AnalysisUnavailable, ensure_analysis_available
+from apps.analysis.services.orchestrator import (
+    AnalysisUnavailable,
+    ensure_analysis_available,
+)
 from apps.analysis.tasks import run_analysis_task
 from apps.papers.models import Paper
 
