@@ -1,3 +1,4 @@
+import logging
 from smtplib import SMTPException
 
 from django.contrib.auth import get_user_model
@@ -19,6 +20,7 @@ from apps.accounts.services.email_verification import (
 )
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 class EmailOrUsernameTokenSerializer(TokenObtainPairSerializer):
@@ -91,18 +93,16 @@ class ResendVerificationView(APIView):
     def post(self, request):
         email = str(request.data.get("email", "")).strip().lower()
         user = User.objects.filter(email__iexact=email, is_active=False).first()
-        if user is None:
-            return Response({"detail": "اگر حساب تأییدنشده‌ای با این ایمیل وجود داشته باشد، کد ارسال می‌شود."})
-        try:
-            issue_email_verification_code(user)
-        except VerificationRateLimited:
-            return Response({"detail": "در صورت معتبر بودن حساب، کد جدید ارسال خواهد شد."})
-        except (BadHeaderError, OSError, SMTPException):
-            return Response(
-                {"detail": "ارسال ایمیل ممکن نشد. تنظیمات ایمیل سرور را بررسی کنید."},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-        return Response({"detail": "در صورت معتبر بودن حساب، کد جدید ارسال شد."})
+        if user is not None:
+            try:
+                issue_email_verification_code(user)
+            except VerificationRateLimited:
+                pass
+            except (BadHeaderError, OSError, SMTPException):
+                logger.exception("Email verification resend failed.")
+        return Response(
+            {"detail": "اگر حساب تأییدنشده‌ای با این ایمیل وجود داشته باشد، کد جدید ارسال خواهد شد."}
+        )
 
 
 class LogoutView(APIView):
