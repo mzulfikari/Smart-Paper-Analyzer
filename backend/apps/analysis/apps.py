@@ -5,4 +5,4 @@ class AnalysisConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.analysis"
     label = "analysis"
-    verbose_name = "Analysis"
+    verbose_name = "تحلیل مقالات"

@@ -41,17 +41,12 @@ class PaperListCreateView(generics.ListCreateAPIView):
         paper = serializer.save(user=request.user)
 
         if paper.source_type == Paper.SourceType.PDF:
-            transaction.on_commit(
-                lambda: process_pdf_paper.delay(str(paper.pk))
-            )
+            transaction.on_commit(lambda: process_pdf_paper.delay(str(paper.pk)))
             response_status = status.HTTP_202_ACCEPTED
         else:
             response_status = status.HTTP_201_CREATED
 
-        return Response(
-            PaperDetailSerializer(paper).data,
-            status=response_status,
-        )
+        return Response(PaperDetailSerializer(paper).data, status=response_status)
 
 
 class PaperDetailView(generics.RetrieveDestroyAPIView):
@@ -79,7 +74,7 @@ class PaperContentView(APIView):
         if paper.status != Paper.Status.COMPLETED:
             return Response(
                 {
-                    "detail": "Paper content is not ready yet.",
+                    "detail": "محتوای مقاله هنوز آماده نیست.",
                     "status": paper.status,
                 },
                 status=status.HTTP_409_CONFLICT,

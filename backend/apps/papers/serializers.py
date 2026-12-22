@@ -30,30 +30,30 @@ class PaperCreateSerializer(serializers.Serializer):
 
         if bool(uploaded_file) == bool(text):
             raise serializers.ValidationError(
-                "Provide exactly one of 'file' or 'text'."
+                "دقیقاً یکی از فیلدهای «file» یا «text» را ارسال کنید."
             )
 
         if uploaded_file:
             if uploaded_file.size > MAX_PDF_SIZE:
                 raise serializers.ValidationError(
-                    {"file": "PDF files must not exceed 20 MB."}
+                    {"file": "حجم فایل PDF نباید بیشتر از ۲۰ مگابایت باشد."}
                 )
             if Path(uploaded_file.name).suffix.lower() != ".pdf":
                 raise serializers.ValidationError(
-                    {"file": "Only PDF files are supported."}
+                    {"file": "فقط فایل با پسوند PDF پشتیبانی می‌شود."}
                 )
             header = uploaded_file.read(5)
             uploaded_file.seek(0)
             if header != b"%PDF-":
                 raise serializers.ValidationError(
-                    {"file": "The uploaded file does not have a valid PDF signature."}
+                    {"file": "ساختار فایل ارسالی یک PDF معتبر نیست."}
                 )
 
         if text:
             normalized_text = text.strip()
             if len(normalized_text) < MIN_TEXT_LENGTH:
                 raise serializers.ValidationError(
-                    {"text": "Text must contain at least 80 characters."}
+                    {"text": "متن مقاله باید حداقل ۸۰ نویسه داشته باشد."}
                 )
             attrs["text"] = normalized_text
 
@@ -67,7 +67,7 @@ class PaperCreateSerializer(serializers.Serializer):
         text = validated_data.get("text")
 
         if uploaded_file:
-            title = title or Path(uploaded_file.name).stem[:250] or "Untitled paper"
+            title = title or Path(uploaded_file.name).stem[:250] or "مقاله بدون عنوان"
             return Paper.objects.create(
                 user=user,
                 title=title,
@@ -79,7 +79,7 @@ class PaperCreateSerializer(serializers.Serializer):
 
         return Paper.objects.create(
             user=user,
-            title=title or "Untitled paper",
+            title=title or "مقاله بدون عنوان",
             source_type=Paper.SourceType.TEXT,
             original_text=text,
             extracted_text=text,
@@ -92,13 +92,8 @@ class PaperListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Paper
         fields = (
-            "id",
-            "title",
-            "source_type",
-            "language",
-            "status",
-            "page_count",
-            "created_at",
+            "id", "title", "source_type", "language", "status",
+            "page_count", "created_at",
         )
         read_only_fields = fields
 
@@ -107,14 +102,7 @@ class PaperDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Paper
         fields = (
-            "id",
-            "title",
-            "source_type",
-            "language",
-            "status",
-            "page_count",
-            "error_code",
-            "created_at",
-            "updated_at",
+            "id", "title", "source_type", "language", "status",
+            "page_count", "error_code", "created_at", "updated_at",
         )
         read_only_fields = fields

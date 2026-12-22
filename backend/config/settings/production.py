@@ -1,12 +1,16 @@
-from .base import *
+from . import base as base_settings
+from .base import *  # noqa: F403
 
 DEBUG = False
-if SECRET_KEY == "unsafe-development-key-change-me":
+
+if base_settings.SECRET_KEY == "unsafe-development-key-change-me":
     raise RuntimeError("DJANGO_SECRET_KEY must be configured in production.")
-if not ALLOWED_HOSTS:
-    raise RuntimeError("DJANGO_ALLOWED_HOSTS must contain at least one host.")
+if not base_settings.env("DJANGO_ALLOWED_HOSTS", default="").strip():
+    raise RuntimeError("DJANGO_ALLOWED_HOSTS must contain the production host names.")
+
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_SSL_REDIRECT = True
