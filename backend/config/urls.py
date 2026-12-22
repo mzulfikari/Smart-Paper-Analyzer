@@ -1,10 +1,10 @@
-from django.contrib import admin
+from django.contrib import admin\nfrom django.utils.translation import gettext_lazy as _
 from django.http import JsonResponse
 from django.urls import include, path
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 
-def health_check(_request):
+admin.site.site_header = _("مرکز مدیریت Smart Paper Analyzer")\nadmin.site.site_title = _("مدیریت سامانه")\nadmin.site.index_title = _("داشبورد مدیریت")\n\n\ndef health_check(_request):
     return JsonResponse({"status": "ok", "service": "smart-paper-analyzer-api"})
 
 
