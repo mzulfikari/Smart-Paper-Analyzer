@@ -12,8 +12,11 @@ defineProps({ compact: { type: Boolean, default: false } });
         </linearGradient>
       </defs>
       <rect x="2" y="2" width="44" height="44" rx="14" fill="url(#spa-mark)" />
-      <path d="M13 13.5h11.5c4.2 0 7 2.4 7 6.1 0 2.4-1.3 4.2-3.5 5.2 3.2.7 5 2.8 5 5.8 0 4.1-3.2 6.9-8.1 6.9H13V13.5Zm7 5.7v3.8h4.2c1.5 0 2.3-.7 2.3-1.9s-.8-1.9-2.3-1.9H20Zm0 9.1v4.1h5.1c1.7 0 2.6-.7 2.6-2s-.9-2.1-2.6-2.1H20Z" fill="#fff" />
-      <path d="M35.5 11.5v8M31.5 15.5h8" stroke="#dceaff" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M10.5 14.5c5.1-2.2 9.5-1.8 13.5.6v21c-4-2.4-8.4-2.8-13.5-.6v-21Z" fill="#fff" />
+      <path d="M37.5 14.5c-5.1-2.2-9.5-1.8-13.5.6v21c4-2.4 8.4-2.8 13.5-.6v-21Z" fill="#e5efff" />
+      <path d="M24 15v21" stroke="#315fba" stroke-width="1.5" />
+      <path d="M14.5 20.5c2.6-.7 5-.4 7 0M14.5 25c2.6-.7 5-.4 7 0M26.5 20.5c2.6-.7 5-.4 7 0M26.5 25c2.6-.7 5-.4 7 0" stroke="#4777c4" stroke-width="1.3" stroke-linecap="round" />
+      <path d="M35.5 8.5v7M32 12h7" stroke="#e5efff" stroke-width="2" stroke-linecap="round" />
     </svg>
     <span class="brand-wordmark"><strong>Smart Paper</strong><small>AI RESEARCH ANALYZER</small></span>
   </span>
