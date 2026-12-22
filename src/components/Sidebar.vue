@@ -18,7 +18,7 @@ function isActive(path) {
 </script>
 
 <template>
-  <aside class="sidebar" :class="{ 'sidebar-open': open }" aria-label="منوی اصلی">
+  <aside id="app-sidebar" class="sidebar" :class="{ 'sidebar-open': open }" aria-label="منوی اصلی">
     <div class="sidebar-top">
       <RouterLink to="/" class="brand" @click="$emit('close')">
         <div class="brand-icon"><BookOpen :size="23" /></div>
