@@ -70,7 +70,7 @@ class GeminiProvider(BaseAIProvider):
     def is_available(self):
         return bool(getattr(settings, "GEMINI_API_KEY", "").strip())
 
-    def analyze(self, *, text, language, pages, scope, detail_level="balanced")
+    def analyze(self, *, text, language, pages, scope, detail_level="balanced"):
         api_key = getattr(settings, "GEMINI_API_KEY", "").strip()
         model = getattr(settings, "GEMINI_MODEL", "gemini-helium").strip()
         timeout_ms = getattr(settings, "GEMINI_TIMEOUT_MS", 120000)
