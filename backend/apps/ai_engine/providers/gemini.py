@@ -70,7 +70,7 @@ class GeminiProvider(BaseAIProvider):
     def is_available(self):
         return bool(getattr(settings, "GEMINI_API_KEY", "").strip())
 
-    def analyze(self, *, text, language, pages, scope):
+    def analyze(self, *, text, language, pages, scope, detail_level="balanced")
         api_key = getattr(settings, "GEMINI_API_KEY", "").strip()
         model = getattr(settings, "GEMINI_MODEL", "gemini-helium").strip()
         timeout_ms = getattr(settings, "GEMINI_TIMEOUT_MS", 120000)
@@ -91,6 +91,7 @@ class GeminiProvider(BaseAIProvider):
                 source=source,
                 language=language,
                 scope=scope,
+                detail_level=detail_level,
             )
             interaction = client.interactions.create(
                 model=model,
@@ -126,7 +127,7 @@ class GeminiProvider(BaseAIProvider):
         return text.strip()
 
     @staticmethod
-    def _build_user_prompt(*, source, language, scope):
+    def _build_user_prompt(*, source, language, scope, detail_level="balanced"):
         language_instruction = {
             "fa": "Write the complete analysis in Persian.",
             "en": "Write the complete analysis in English.",
@@ -138,8 +139,13 @@ class GeminiProvider(BaseAIProvider):
             if scope == "abstract_only"
             else "Analyze the supplied full-paper text."
         )
+        detail_instruction = {
+            "concise": "Use compact but complete summaries. Prioritize the central point and strongest evidence; avoid repetition.",
+            "balanced": "Provide clear, moderately detailed summaries with key reported context, methods, results, and evidence.",
+            "detailed": "Provide comprehensive summaries. Include relevant reported methodological details, quantitative findings, comparisons, caveats, and multiple distinct evidence excerpts where available. Do not pad the answer with repetition.",
+        }.get(detail_level, "Provide clear, moderately detailed summaries.")
         return (
-            f"{language_instruction}\n{scope_instruction}\n"
+            f"{language_instruction}\n{scope_instruction}\n{detail_instruction}\n"
             "Return all five required sections. Use not_reported or unclear when appropriate. "
             "Do not invent page numbers. Omit page_number when the page is unknown. "
             "Keep evidence quotations verbatim and concise.\n\n"
