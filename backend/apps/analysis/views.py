@@ -60,6 +60,7 @@ class PaperAnalysisCreateView(APIView):
             paper=paper,
             requested_by=request.user,
             scope=serializer.validated_data["scope"],
+            detail_level=serializer.validated_data["detail_level"],
             provider=provider.name,
             input_characters=len(paper.extracted_text),
         )
