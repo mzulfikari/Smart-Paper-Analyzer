@@ -1,5 +1,6 @@
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 import environ
 
@@ -96,6 +97,15 @@ SIMPLE_JWT = {
     "BLACKLIST_AFTER_ROTATION": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
+
+# Redis is shared by the API and Celery worker. Keep task results in a separate DB.
+REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/0")
+redis_url_parts = urlsplit(REDIS_URL)
+redis_result_url = urlunsplit(
+    (redis_url_parts.scheme, redis_url_parts.netloc, "/1", redis_url_parts.query, "")
+)
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default=REDIS_URL)
+CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default=redis_result_url)
 
 EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
