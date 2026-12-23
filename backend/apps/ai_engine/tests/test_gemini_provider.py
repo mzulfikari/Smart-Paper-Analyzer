@@ -1,10 +1,9 @@
 import json
 from unittest.mock import Mock, patch
 
-from django.test import SimpleTestCase, override_settings
-
 from apps.ai_engine.providers.base import ProviderError, ProviderNotConfigured
 from apps.ai_engine.providers.gemini import GeminiProvider
+from django.test import SimpleTestCase, override_settings
 
 
 class GeminiProviderTests(SimpleTestCase):
