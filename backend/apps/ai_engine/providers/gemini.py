@@ -94,7 +94,7 @@ class GeminiProvider(BaseAIProvider):
             )
             interaction = client.interactions.create(
                 model=model,
-                input=f"{PAPER_ANALYSIS_SYSTEM_PROMPT}\\n\\n{prompt}",
+                input=f"{PAPER_ANALYSIS_SYSTEM_PROMPT}\n\n{prompt}",
                 response_format={
                     "type": "text",
                     "mime_type": "application/json",
