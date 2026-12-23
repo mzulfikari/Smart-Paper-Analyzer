@@ -49,10 +49,6 @@
 .dashboard-workflow-card h3 { margin:.2rem 0 .35rem; color:var(--text); font-size:.92rem; font-weight:800; }
 .dashboard-workflow-card p { max-width:85%; margin:0; color:var(--muted); font-size:.72rem; line-height:1.9; }
 .dashboard-step-connector { position:absolute; left:1rem; bottom:1rem; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--surface-muted); color:var(--primary); font-size:1rem; }
-.dashboard-empty-state { display:grid; justify-items:center; gap:.6rem; padding:2rem; border:1px dashed var(--border); border-radius:var(--radius-lg); background:var(--surface); color:var(--muted); text-align:center; }
-.dashboard-empty-state strong { color:var(--text); }
-.dashboard-empty-state p { margin:0; font-size:.78rem; }
-.dashboard-load-error { padding:.85rem 1rem; border:1px solid #f0caca; border-radius:var(--radius-md); background:#fff3f3; color:#a33d3d; font-size:.78rem; }
 .result-summary-copy { flex:1; min-width:0; }
 .result-metadata-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.75rem; margin:-.5rem 0 1.25rem; }
 .result-metadata-grid>div { display:grid; gap:.25rem; padding:.9rem 1rem; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); }
