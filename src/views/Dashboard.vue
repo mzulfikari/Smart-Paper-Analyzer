@@ -25,9 +25,9 @@ const stats = computed(() => [
 ]);
 
 const workflow = [
-  { number: "۰۱", english: "UPLOAD", title: "مقاله را وارد کنید", description: "فایل PDF یا متن مقاله را انتخاب کنید.", icon: UploadCloud },
-  { number: "۰۲", english: "ANALYZE", title: "تحلیل ساختاریافته", description: "محتوای پژوهش در پنج محور بررسی می‌شود.", icon: FileSearch },
-  { number: "۰۳", english: "REVIEW", title: "گزارش را مرور کنید", description: "نتایج و شواهد را در یک گزارش ببینید.", icon: BookOpen },
+  { english: "UPLOAD", title: "مقاله را وارد کنید", description: "فایل PDF یا متن مقاله را انتخاب کنید.", icon: UploadCloud },
+  { english: "ANALYZE", title: "تحلیل ساختاریافته", description: "محتوای پژوهش در پنج محور بررسی می‌شود.", icon: FileSearch },
+  { english: "REVIEW", title: "گزارش را مرور کنید", description: "نتایج و شواهد را در یک گزارش ببینید.", icon: BookOpen },
 ];
 
 function formatDate(value) {
@@ -112,14 +112,13 @@ onMounted(loadDashboard);
         <RouterLink to="/analysis/new" class="text-link">شروع کنید <ArrowLeft :size="16" /></RouterLink>
       </div>
       <div class="dashboard-workflow-grid">
-        <article v-for="(step, index) in workflow" :key="step.number" class="dashboard-workflow-card">
+        <article v-for="(step, index) in workflow" :key="step.english" class="dashboard-workflow-card">
           <div class="dashboard-workflow-top">
             <span class="dashboard-workflow-icon"><component :is="step.icon" :size="21" /></span>
-            <span class="dashboard-step-number">{{ step.number }}</span>
           </div>
           <span class="dashboard-step-eyebrow">{{ step.english }}</span>
           <h3>{{ step.title }}</h3><p>{{ step.description }}</p>
-          <span class="dashboard-step-connector" aria-hidden="true">{{ index === workflow.length - 1 ? "✓" : "→" }}</span>
+          <span class="dashboard-step-connector" aria-hidden="true">{{ index === workflow.length - 1 ? "✓" : "←" }}</span>
         </article>
       </div>
     </section>
