@@ -28,5 +28,6 @@ def run_paper_analysis(analysis: Analysis):
         language=paper.language,
         pages=paper.extracted_pages,
         scope=analysis.scope,
+        detail_level=analysis.detail_level,
     )
     return validate_analysis_result(result)
