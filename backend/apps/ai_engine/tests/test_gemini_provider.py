@@ -42,6 +42,7 @@ class GeminiProviderTests(SimpleTestCase):
             language="en",
             pages=[{"page_number": 1, "text": "page one"}],
             scope="full_paper",
+            detail_level="detailed",
         )
 
         self.assertEqual(result, payload)
@@ -50,6 +51,7 @@ class GeminiProviderTests(SimpleTestCase):
         self.assertEqual(kwargs["model"], "gemini-test")
         self.assertEqual(kwargs["response_format"]["mime_type"], "application/json")
         self.assertIn("[Page 1]", kwargs["input"])
+        self.assertIn("comprehensive summaries", kwargs["input"])
 
     @override_settings(GEMINI_API_KEY="test-key")
     @patch("google.genai.Client")
