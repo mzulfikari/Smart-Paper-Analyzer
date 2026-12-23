@@ -13,6 +13,7 @@ const paper = ref(null);
 const loading = ref(true);
 const error = ref("");
 let pollTimer = null;
+let requestInFlight = false;
 
 const sectionDefinitions = [
   ["research_problem", "مسئله پژوهش", "Research Problem"],
@@ -60,6 +61,8 @@ function goToSection(index) {
 }
 
 async function loadAnalysis() {
+  if (requestInFlight) return;
+  requestInFlight = true;
   loading.value = true;
   error.value = "";
   try {
@@ -75,6 +78,7 @@ async function loadAnalysis() {
     error.value = getApiErrorMessage(exception);
   } finally {
     loading.value = false;
+    requestInFlight = false;
   }
 }
 
@@ -94,6 +98,10 @@ onMounted(async () => {
   if (["pending", "processing"].includes(analysis.value?.status)) startPolling();
 });
 watch(() => route.params.id, async () => {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = null;
+  analysis.value = null;
+  paper.value = null;
   activeSection.value = 0;
   await loadAnalysis();
   if (["pending", "processing"].includes(analysis.value?.status)) startPolling();
