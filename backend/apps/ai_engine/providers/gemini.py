@@ -3,7 +3,11 @@ import json
 from django.conf import settings
 
 from apps.ai_engine.prompts.paper_analysis import PAPER_ANALYSIS_SYSTEM_PROMPT
-from apps.ai_engine.providers.base import BaseAIProvider, ProviderNotConfigured, ProviderError
+from apps.ai_engine.providers.base import (
+    BaseAIProvider,
+    ProviderError,
+    ProviderNotConfigured,
+)
 
 
 EVIDENCE_SCHEMA = {
@@ -89,7 +93,7 @@ class GeminiProvider(BaseAIProvider):
             )
             interaction = client.interactions.create(
                 model=model,
-                input=prompt,
+                input=f"{PAPER_ANALYSIS_SYSTEM_PROMPT}\\n\\n{prompt}",
                 response_format={
                     "type": "text",
                     "mime_type": "application/json",
