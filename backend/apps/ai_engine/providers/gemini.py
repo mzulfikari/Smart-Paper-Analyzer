@@ -7,43 +7,43 @@ from apps.ai_engine.providers.base import BaseAIProvider, ProviderNotConfigured,
 
 
 EVIDENCE_SCHEMA = {
-    "type": "OBJECT",
+    "type": "object",
     "properties": {
-        "quote": {"type": "STRING"},
-        "page_number": {"type": "INTEGER", "nullable": True},
+        "quote": {"type": "string"},
+        "page_number": {"type": "integer"},
     },
-    "required": ["quote", "page_number"],
+    "required": ["quote"],
 }
 SECTION_SCHEMA = {
-    "type": "OBJECT",
+    "type": "object",
     "properties": {
-        "status": {"type": "STRING", "enum": ["reported", "not_reported", "unclear"]},
-        "summary": {"type": "STRING"},
-        "evidence": {"type": "ARRAY", "items": EVIDENCE_SCHEMA},
+        "status": {"type": "string", "enum": ["reported", "not_reported", "unclear"]},
+        "summary": {"type": "string"},
+        "evidence": {"type": "array", "items": EVIDENCE_SCHEMA},
     },
     "required": ["status", "summary", "evidence"],
 }
 LIMITATION_ITEM_SCHEMA = {
-    "type": "OBJECT",
+    "type": "object",
     "properties": {
-        "summary": {"type": "STRING"},
-        "evidence": {"type": "ARRAY", "items": EVIDENCE_SCHEMA},
+        "summary": {"type": "string"},
+        "evidence": {"type": "array", "items": EVIDENCE_SCHEMA},
     },
     "required": ["summary", "evidence"],
 }
 ANALYSIS_RESPONSE_SCHEMA = {
-    "type": "OBJECT",
+    "type": "object",
     "properties": {
         "research_problem": SECTION_SCHEMA,
         "research_objectives": SECTION_SCHEMA,
         "methodology": SECTION_SCHEMA,
         "main_findings": SECTION_SCHEMA,
         "limitations": {
-            "type": "OBJECT",
+            "type": "object",
             "properties": {
-                "status": {"type": "STRING", "enum": ["reported", "not_reported", "unclear"]},
-                "author_stated": {"type": "ARRAY", "items": LIMITATION_ITEM_SCHEMA},
-                "model_inferred": {"type": "ARRAY", "items": LIMITATION_ITEM_SCHEMA},
+                "status": {"type": "string", "enum": ["reported", "not_reported", "unclear"]},
+                "author_stated": {"type": "array", "items": LIMITATION_ITEM_SCHEMA},
+                "model_inferred": {"type": "array", "items": LIMITATION_ITEM_SCHEMA},
             },
             "required": ["status", "author_stated", "model_inferred"],
         },
@@ -67,7 +67,7 @@ class GeminiProvider(BaseAIProvider):
 
     def analyze(self, *, text, language, pages, scope):
         api_key = getattr(settings, "GEMINI_API_KEY", "").strip()
-        model = getattr(settings, "GEMINI_MODEL", "gemini-3.8-flash").strip()
+        model = getattr(settings, "GEMINI_MODEL", "gemini-helium").strip()
         timeout_ms = getattr(settings, "GEMINI_TIMEOUT_MS", 120000)
         if not api_key:
             raise ProviderNotConfigured("Gemini API key is not configured.")
@@ -87,17 +87,16 @@ class GeminiProvider(BaseAIProvider):
                 language=language,
                 scope=scope,
             )
-            response = client.models.generate_content(
+            interaction = client.interactions.create(
                 model=model,
-                contents=prompt,
-                config={
-                    "system_instruction": PAPER_ANALYSIS_SYSTEM_PROMPT,
-                    "temperature": 0.1,
-                    "response_mime_type": "application/json",
-                    "response_schema": ANALYSIS_RESPONSE_SCHEMA,
+                input=prompt,
+                response_format={
+                    "type": "text",
+                    "mime_type": "application/json",
+                    "schema": ANALYSIS_RESPONSE_SCHEMA,
                 },
             )
-            response_text = response.text
+            response_text = interaction.output_text
             if not response_text:
                 raise ProviderError("Gemini returned an empty response.")
             return json.loads(response_text)
@@ -113,7 +112,7 @@ class GeminiProvider(BaseAIProvider):
     def _format_source(*, text, pages):
         if pages:
             page_blocks = [
-                f"[Page {page.get('page_number')} ]\n{page.get('text', '').strip()}"
+                f"[Page {page.get('page_number')}]\n{page.get('text', '').strip()}"
                 for page in pages
                 if isinstance(page, dict) and page.get("text", "").strip()
             ]
@@ -137,7 +136,7 @@ class GeminiProvider(BaseAIProvider):
         return (
             f"{language_instruction}\n{scope_instruction}\n"
             "Return all five required sections. Use not_reported or unclear when appropriate. "
-            "Do not invent page numbers. Evidence page_number must be null when the page is unknown. "
+            "Do not invent page numbers. Omit page_number when the page is unknown. "
             "Keep evidence quotations verbatim and concise.\n\n"
             "PAPER TEXT START\n"
             f"{source}\n"
