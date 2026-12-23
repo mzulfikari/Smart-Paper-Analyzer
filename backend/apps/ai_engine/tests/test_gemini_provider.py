@@ -34,7 +34,7 @@ class GeminiProviderTests(SimpleTestCase):
             "limitations": {"status": "unclear", "author_stated": [], "model_inferred": []},
         }
         client = Mock()
-        client.models.generate_content.return_value.text = json.dumps(payload)
+        client.interactions.create.return_value.output_text = json.dumps(payload)
         client_class.return_value = client
 
         result = GeminiProvider().analyze(
@@ -45,17 +45,17 @@ class GeminiProviderTests(SimpleTestCase):
         )
 
         self.assertEqual(result, payload)
-        client.models.generate_content.assert_called_once()
-        kwargs = client.models.generate_content.call_args.kwargs
+        client.interactions.create.assert_called_once()
+        kwargs = client.interactions.create.call_args.kwargs
         self.assertEqual(kwargs["model"], "gemini-test")
-        self.assertEqual(kwargs["config"]["response_mime_type"], "application/json")
-        self.assertIn("[Page 1", kwargs["contents"])
+        self.assertEqual(kwargs["response_format"]["mime_type"], "application/json")
+        self.assertIn("[Page 1]", kwargs["input"])
 
     @override_settings(GEMINI_API_KEY="test-key")
     @patch("google.genai.Client")
     def test_analyze_rejects_malformed_json(self, client_class):
         client = Mock()
-        client.models.generate_content.return_value.text = "not-json"
+        client.interactions.create.return_value.output_text = "not-json"
         client_class.return_value = client
         with self.assertRaises(ProviderError):
             GeminiProvider().analyze(
