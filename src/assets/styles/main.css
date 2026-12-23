@@ -556,3 +556,9 @@ button,input,textarea,select { line-height:1.6; }
   .result-summary .status-badge { margin-right:auto; }
 }
 
+
+/* Shared feedback and empty states */
+.dashboard-empty-state { display:grid; justify-items:center; gap:.6rem; padding:2rem; border:1px dashed var(--border); border-radius:var(--radius-lg); background:var(--surface); color:var(--muted); text-align:center; }
+.dashboard-empty-state strong { color:var(--text); }
+.dashboard-empty-state p { margin:0; font-size:.78rem; }
+.dashboard-load-error { padding:.85rem 1rem; border:1px solid #f0caca; border-radius:var(--radius-md); background:#fff3f3; color:#a33d3d; font-size:.78rem; }
