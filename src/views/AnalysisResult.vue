@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import { FileText, ChevronLeft, Quote, Info, RefreshCw, ShieldCheck } from "lucide-vue-next";
 import { useTheme } from "../composables/useTheme";
 import api, { getApiErrorMessage } from "../services/api";
+import "../assets/styles/workspace.css";
 
 const route = useRoute();
 const activeSection = ref(0);
