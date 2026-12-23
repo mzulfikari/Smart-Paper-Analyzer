@@ -1,12 +1,13 @@
 import json
 
+from django.conf import settings
+
 from apps.ai_engine.prompts.paper_analysis import PAPER_ANALYSIS_SYSTEM_PROMPT
 from apps.ai_engine.providers.base import (
     BaseAIProvider,
     ProviderError,
     ProviderNotConfigured,
 )
-from django.conf import settings
 
 
 EVIDENCE_SCHEMA = {
