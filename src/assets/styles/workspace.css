@@ -199,3 +199,30 @@
     width: 100%;
   }
 }
+
+
+/* Evidence block RTL override: main.css has legacy LTR blockquote rules. */
+.result-page .evidence-box .result-evidence-item {
+  direction: rtl;
+  text-align: right;
+  display: flow-root;
+}
+.result-page .evidence-box .result-evidence-item > blockquote {
+  direction: rtl !important;
+  unicode-bidi: plaintext;
+  text-align: right !important;
+  border-right: 3px solid var(--primary);
+  border-left: 0;
+  padding-right: 13px;
+  padding-left: 0;
+  margin-right: 0;
+  margin-left: 0;
+}
+.result-page .evidence-box .result-evidence-item > .page-reference,
+.result-page .evidence-box .result-evidence-item > small {
+  direction: rtl;
+  unicode-bidi: plaintext;
+  text-align: right !important;
+  margin-right: 16px;
+  margin-left: 0;
+}
