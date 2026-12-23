@@ -58,7 +58,7 @@ The optional request field `scope` accepts `full_paper` or `abstract_only`. When
 
 The result contract contains five sections: `research_problem`, `research_objectives`, `methodology`, `main_findings`, and `limitations`. Each section uses explicit status values (`reported`, `not_reported`, or `unclear`) and evidence excerpts. Limitations separate `author_stated` from `model_inferred`.
 
-**Provider status:** the GapGPT adapter remains intentionally disabled until the official API endpoint, authentication, request model and response contract for the user's selected GapGPT service are verified. Analysis creation therefore returns HTTP 503 with `analysis_provider_unavailable`; no placeholder or fabricated analysis is stored. The frontend surfaces this condition and retains the uploaded paper.
+**Provider configuration:** set `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, and optionally `GEMINI_MODEL` in `backend/.env`. The default model is `gemini-helium`. The backend calls Google's official GenAI SDK through the Interactions API and requests JSON structured output matching the five-section contract. The response is parsed and validated by the backend before it is saved. Missing credentials return HTTP 503 with `analysis_provider_unavailable`; provider failures are recorded as failed analyses and do not create placeholder results. The GapGPT adapter remains disabled until its exact API contract is verified.
 
 ## Operational notes
 

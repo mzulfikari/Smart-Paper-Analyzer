@@ -1,4 +1,4 @@
-from apps.ai_engine.providers.gapgpt import get_provider
+from apps.ai_engine.providers.factory import get_provider
 from apps.analysis.models import Analysis
 from apps.analysis.services.schema import validate_analysis_result
 
@@ -11,7 +11,7 @@ def ensure_analysis_available():
     provider = get_provider()
     if not provider.is_available:
         raise AnalysisUnavailable(
-            "سرویس تحلیل هوش مصنوعی هنوز پیکربندی نشده است؛ اتصال پس از تأیید مستندات رسمی Provider فعال می‌شود."
+            "سرویس تحلیل هوش مصنوعی پیکربندی نشده است؛ تنظیمات Provider و کلید API را بررسی کنید."
         )
     return provider
 

@@ -49,7 +49,7 @@ class PaperAnalysisCreateView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         try:
-            ensure_analysis_available()
+            provider = ensure_analysis_available()
         except AnalysisUnavailable as exc:
             return Response(
                 {"detail": str(exc), "code": "analysis_provider_unavailable"},
@@ -60,6 +60,7 @@ class PaperAnalysisCreateView(APIView):
             paper=paper,
             requested_by=request.user,
             scope=serializer.validated_data["scope"],
+            provider=provider.name,
             input_characters=len(paper.extracted_text),
         )
         transaction.on_commit(lambda: run_analysis_task.delay(str(analysis.pk)))
