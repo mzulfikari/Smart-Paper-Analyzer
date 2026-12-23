@@ -1,7 +1,8 @@
+from unittest.mock import Mock, patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
-from unittest.mock import Mock, patch
 
 from apps.analysis.models import Analysis
 from apps.papers.models import Paper
