@@ -1,3 +1,5 @@
+from unittest.mock import Mock, patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -25,6 +27,36 @@ class AnalysisAPITests(TestCase):
         response = self.client.post(f"/api/papers/{self.paper.pk}/analyses/", {}, format="json")
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.data["code"], "analysis_provider_unavailable")
+        self.assertEqual(Analysis.objects.count(), 0)
+
+    @patch("apps.analysis.views.run_analysis_task.delay")
+    @patch("apps.analysis.views.ensure_analysis_available")
+    def test_analysis_persists_requested_detail_level(self, provider_check, delay_task):
+        provider = Mock()
+        provider.name = "gemini"
+        provider_check.return_value = provider
+
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            response = self.client.post(
+                f"/api/papers/{self.paper.pk}/analyses/",
+                {"detail_level": "detailed"},
+                format="json",
+            )
+
+        self.assertEqual(len(callbacks), 1)
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.data["detail_level"], "detailed")
+        analysis = Analysis.objects.get(pk=response.data["id"])
+        self.assertEqual(analysis.detail_level, Analysis.DetailLevel.DETAILED)
+        delay_task.assert_called_once()
+
+    def test_analysis_rejects_unknown_detail_level(self):
+        response = self.client.post(
+            f"/api/papers/{self.paper.pk}/analyses/",
+            {"detail_level": "extreme"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
         self.assertEqual(Analysis.objects.count(), 0)
 
     def test_analysis_history_is_scoped_to_current_user(self):

@@ -110,7 +110,7 @@ async function submitAnalysis() {
     }
     isReady.value = true;
     statusMessage.value = "مقاله با موفقیت در حساب شما ذخیره شد. در حال آماده‌سازی درخواست تحلیل...";
-    const analysisResponse = await api.post(`/papers/${paper.id}/analyses/`, {});
+    const analysisResponse = await api.post(`/papers/${paper.id}/analyses/`, { detail_level: preferences.detailLevel || "balanced" });
     await router.push({ name: "analysis-result", params: { id: analysisResponse.data.id } });
   } catch (error) {
     const providerUnavailable = error.status === 503 && error.details?.code === "analysis_provider_unavailable";

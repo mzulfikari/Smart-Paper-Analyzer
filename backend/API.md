@@ -54,9 +54,9 @@ List responses are paginated. All paper queries are scoped to the authenticated 
 | POST | `/api/papers/{paper_id}/analyses/` | Request a structured analysis |
 | GET | `/api/analyses/{analysis_id}/` | Read an analysis and its status/result |
 
-The optional request field `scope` accepts `full_paper` or `abstract_only`. When omitted, PDF input defaults to `full_paper` and direct text input defaults to `abstract_only` to avoid overstating the analysis scope.
+The optional request field `scope` accepts `full_paper` or `abstract_only`. When omitted, PDF input defaults to `full_paper` and direct text input defaults to `abstract_only` to avoid overstating the analysis scope. The optional `detail_level` field accepts `concise`, `balanced`, or `detailed`; it defaults to `balanced` and is persisted per analysis. Example: `{"scope":"full_paper","detail_level":"detailed"}`.
 
-The result contract contains five sections: `research_problem`, `research_objectives`, `methodology`, `main_findings`, and `limitations`. Each section uses explicit status values (`reported`, `not_reported`, or `unclear`) and evidence excerpts. Limitations separate `author_stated` from `model_inferred`.
+The analysis response includes `detail_level` and `prompt_version` metadata. The current prompt version is `v2`. The result contract contains five sections: `research_problem`, `research_objectives`, `methodology`, `main_findings`, and `limitations`. Each section uses explicit status values (`reported`, `not_reported`, or `unclear`) and evidence excerpts. Limitations separate `author_stated` from `model_inferred`.
 
 **Provider configuration:** set `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, and optionally `GEMINI_MODEL` in `backend/.env`. The default model is `gemini-helium`. The backend calls Google's official GenAI SDK through the Interactions API and requests JSON structured output matching the five-section contract. The response is parsed and validated by the backend before it is saved. Missing credentials return HTTP 503 with `analysis_provider_unavailable`; provider failures are recorded as failed analyses and do not create placeholder results. The GapGPT adapter remains disabled until its exact API contract is verified.
 

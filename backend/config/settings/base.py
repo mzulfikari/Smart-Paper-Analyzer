@@ -128,7 +128,7 @@ EMAIL_OTP_MAX_ATTEMPTS = env.int("EMAIL_OTP_MAX_ATTEMPTS", default=5)
 # AI provider credentials must remain server-side.
 GAPGPT_API_KEY = env("GAPGPT_API_KEY", default="")
 GAPGPT_BASE_URL = env("GAPGPT_BASE_URL", default="")
-AI_PROVIDER = env("AI_PROVIDER", default="gapgpt")
+AI_PROVIDER = env("AI_PROVIDER", default="gemini")
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-helium")
 GEMINI_TIMEOUT_MS = env.int("GEMINI_TIMEOUT_MS", default=120000)

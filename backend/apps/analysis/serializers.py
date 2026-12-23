@@ -5,6 +5,10 @@ from apps.analysis.models import Analysis
 
 class AnalysisCreateSerializer(serializers.Serializer):
     scope = serializers.ChoiceField(choices=Analysis.Scope.choices, required=False)
+    detail_level = serializers.ChoiceField(
+        choices=Analysis.DetailLevel.choices, required=False,
+        default=Analysis.DetailLevel.BALANCED,
+    )
 
     def validate(self, attrs):
         paper = self.context["paper"]
@@ -24,7 +28,7 @@ class AnalysisSerializer(serializers.ModelSerializer):
     class Meta:
         model = Analysis
         fields = (
-            "id", "paper_id", "paper_title", "status", "scope", "result", "provider",
+            "id", "paper_id", "paper_title", "status", "scope", "detail_level", "result", "provider",
             "prompt_version", "input_characters", "error_code",
             "created_at", "updated_at", "started_at", "completed_at",
         )

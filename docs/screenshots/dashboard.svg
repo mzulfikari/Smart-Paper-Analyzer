@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">Dashboard screenshot placeholder</title>
+  <desc id="desc">Replace this placeholder with a real Smart Paper Analyzer screenshot.</desc>
+  <rect width="1440" height="900" fill="#f3f6fb"/>
+  <rect x="36" y="36" width="1368" height="828" rx="28" fill="#ffffff" stroke="#dce4ef" stroke-width="2"/>
+  <rect x="36" y="36" width="260" height="828" rx="28" fill="#102b50"/>
+  <rect x="330" y="86" width="1020" height="54" rx="12" fill="#edf2f8"/>
+  <rect x="330" y="180" width="1020" height="230" rx="20" fill="#eaf1fa"/>
+  <rect x="330" y="445" width="490" height="170" rx="16" fill="#f4f7fb" stroke="#dce4ef"/>
+  <rect x="845" y="445" width="505" height="170" rx="16" fill="#f4f7fb" stroke="#dce4ef"/>
+  <rect x="330" y="650" width="1020" height="150" rx="16" fill="#f4f7fb" stroke="#dce4ef"/>
+  <text x="840" y="330" text-anchor="middle" fill="#102b50" font-family="Arial,sans-serif" font-size="54" font-weight="700">Dashboard</text>
+  <text x="840" y="380" text-anchor="middle" fill="#63748a" font-family="Arial,sans-serif" font-size="24">Replace with an actual product screenshot</text>
+  <text x="165" y="120" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="24" font-weight="700">SMART PAPER AI</text>
+  <text x="165" y="800" text-anchor="middle" fill="#b9cce4" font-family="Arial,sans-serif" font-size="18">Screenshot placeholder</text>
+</svg>

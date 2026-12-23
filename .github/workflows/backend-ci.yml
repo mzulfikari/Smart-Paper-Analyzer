@@ -2,9 +2,9 @@ name: Backend, Frontend and Docker CI
 
 on:
   push:
-    branches: [main, feat/backend-foundation, feat/dockerization, feat/paper-ingestion-api]
+    branches: [main, feat/backend-foundation, feat/dockerization, feat/paper-ingestion-api, feat/research-workspace-redesign]
   pull_request:
-    branches: [main]
+    branches: [main, fix/celery-redis-broker]
 
 jobs:
   backend:

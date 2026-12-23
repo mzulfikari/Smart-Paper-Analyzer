@@ -17,6 +17,11 @@ class Analysis(models.Model):
         FULL_PAPER = "full_paper", _("متن کامل مقاله")
         ABSTRACT_ONLY = "abstract_only", _("فقط چکیده")
 
+    class DetailLevel(models.TextChoices):
+        CONCISE = "concise", _("خلاصه")
+        BALANCED = "balanced", _("متعادل")
+        DETAILED = "detailed", _("با جزئیات")
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     paper = models.ForeignKey(
         "papers.Paper",
@@ -38,9 +43,13 @@ class Analysis(models.Model):
         max_length=16, choices=Scope.choices, default=Scope.FULL_PAPER,
         verbose_name=_("دامنه تحلیل"),
     )
+    detail_level = models.CharField(
+        max_length=10, choices=DetailLevel.choices, default=DetailLevel.BALANCED,
+        verbose_name=_("سطح جزئیات"),
+    )
     result = models.JSONField(null=True, blank=True, verbose_name=_("نتیجه ساختاریافته"))
-    provider = models.CharField(max_length=40, default="gapgpt", verbose_name=_("ارائه‌دهنده"))
-    prompt_version = models.CharField(max_length=32, default="v1", verbose_name=_("نسخه پرامپت"))
+    provider = models.CharField(max_length=40, default="gemini", verbose_name=_("ارائه‌دهنده"))
+    prompt_version = models.CharField(max_length=32, default="v2", verbose_name=_("نسخه پرامپت"))
     input_characters = models.PositiveIntegerField(default=0, verbose_name=_("تعداد نویسه ورودی"))
     error_code = models.CharField(max_length=64, blank=True, verbose_name=_("کد خطا"))
     started_at = models.DateTimeField(null=True, blank=True, verbose_name=_("زمان شروع"))

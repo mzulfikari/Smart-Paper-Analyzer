@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import { FileText, ChevronLeft, Quote, Info, RefreshCw, ShieldCheck } from "lucide-vue-next";
 import { useTheme } from "../composables/useTheme";
 import api, { getApiErrorMessage } from "../services/api";
+import "../assets/styles/workspace.css";
 
 const route = useRoute();
 const activeSection = ref(0);
@@ -13,6 +14,8 @@ const paper = ref(null);
 const loading = ref(true);
 const error = ref("");
 let pollTimer = null;
+let requestInFlight = false;
+let reloadAfterFlight = false;
 
 const sectionDefinitions = [
   ["research_problem", "مسئله پژوهش", "Research Problem"],
@@ -40,6 +43,7 @@ const sections = computed(() => {
       key, title, english, status: data.status || "unclear",
       summary: [...author, ...inferred].map((item) => item.summary).filter(Boolean).join("\n\n"),
       evidence: [...author, ...inferred].flatMap((item) => (item.evidence || []).map((evidence) => ({ ...evidence, source: item.source }))),
+      details: [...author, ...inferred],
     };
   });
 });
@@ -59,12 +63,20 @@ function goToSection(index) {
 }
 
 async function loadAnalysis() {
+  if (requestInFlight) {
+    reloadAfterFlight = true;
+    return;
+  }
+  requestInFlight = true;
+  const requestedId = route.params.id;
   loading.value = true;
   error.value = "";
   try {
-    const response = await api.get(`/analyses/${route.params.id}/`);
+    const response = await api.get(`/analyses/${requestedId}/`);
+    if (requestedId !== route.params.id) return;
     analysis.value = response.data;
     const paperResponse = await api.get(`/papers/${response.data.paper_id}/`);
+    if (requestedId !== route.params.id) return;
     paper.value = paperResponse.data;
     if (analysis.value.status === "completed" || analysis.value.status === "failed") {
       if (pollTimer) clearInterval(pollTimer);
@@ -74,6 +86,11 @@ async function loadAnalysis() {
     error.value = getApiErrorMessage(exception);
   } finally {
     loading.value = false;
+    requestInFlight = false;
+    if (reloadAfterFlight) {
+      reloadAfterFlight = false;
+      void loadAnalysis();
+    }
   }
 }
 
@@ -93,6 +110,10 @@ onMounted(async () => {
   if (["pending", "processing"].includes(analysis.value?.status)) startPolling();
 });
 watch(() => route.params.id, async () => {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = null;
+  analysis.value = null;
+  paper.value = null;
   activeSection.value = 0;
   await loadAnalysis();
   if (["pending", "processing"].includes(analysis.value?.status)) startPolling();
@@ -113,8 +134,18 @@ onUnmounted(() => { if (pollTimer) clearInterval(pollTimer); });
     <template v-else-if="analysis">
       <div class="result-summary">
         <div class="result-file-icon"><FileText :size="26" /></div>
-        <div><strong>{{ paper?.title || "مقاله پژوهشی" }}</strong><p>گزارش ساختاریافته · پنج محور تحلیل</p></div>
+        <div class="result-summary-copy">
+          <strong>{{ paper?.title || "مقاله پژوهشی" }}</strong>
+          <p>گزارش ساختاریافته · {{ analysis.scope === "abstract_only" ? "تحلیل بر اساس چکیده یا متن جزئی" : "تحلیل بر اساس متن کاملِ استخراج‌شده" }}</p>
+        </div>
         <span class="status-badge" :class="analysis.status">{{ analysisStatusLabel }}</span>
+      </div>
+      <div v-if="analysis.status === 'completed'" class="result-metadata-grid" aria-label="مشخصات گزارش">
+        <div><span>بخش‌های گزارش</span><strong>۵ محور</strong></div>
+        <div><span>شواهد ثبت‌شده</span><strong>{{ sections.reduce((total, section) => total + section.evidence.length, 0).toLocaleString("fa-IR") }}</strong></div>
+        <div><span>حروف ورودی</span><strong>{{ Number(analysis.input_characters || 0).toLocaleString("fa-IR") }}</strong></div>
+        <div><span>سطح جزئیات</span><strong>{{ ({ concise: "خلاصه", balanced: "متعادل", detailed: "کامل" })[analysis.detail_level] || "متعادل" }}</strong></div>
+        <div><span>نسخه پرامپت</span><strong>{{ analysis.prompt_version || "—" }}</strong></div>
       </div>
 
       <div v-if="analysis.status === 'pending' || analysis.status === 'processing'" class="result-state-message" role="status">
@@ -135,6 +166,12 @@ onUnmounted(() => { if (pollTimer) clearInterval(pollTimer); });
           <article v-if="currentSection" class="result-section">
             <div class="result-section-heading"><div><span>بخش {{ (activeSection + 1).toLocaleString("fa-IR") }} از ۵</span><h2>{{ currentSection.title }}</h2><p>{{ currentSection.english }}</p></div></div>
             <div class="result-text"><h3>خلاصه تحلیل</h3><p v-if="currentSection.summary">{{ currentSection.summary }}</p><p v-else>{{ sectionStatus(currentSection.status) }}</p></div>
+            <div v-if="currentSection.details?.length" class="limitation-detail-list">
+              <article v-for="(detail, index) in currentSection.details" :key="`${detail.source}-${index}`" class="limitation-detail-item">
+                <span class="limitation-source-tag" :class="detail.source === 'ذکرشده توسط نویسنده' ? 'source-author' : 'source-inferred'">{{ detail.source }}</span>
+                <p>{{ detail.summary }}</p>
+              </article>
+            </div>
             <div class="result-section-status"><ShieldCheck :size="16" /> {{ sectionStatus(currentSection.status) }}</div>
             <div v-if="preferences.showEvidence && currentSection.evidence.length" class="evidence-box">
               <div class="evidence-heading"><Quote :size="19" /><strong>شواهد از متن مقاله</strong></div>

@@ -10,7 +10,7 @@ class GapGPTProvider(BaseAIProvider):
         # yet been verified against official GapGPT documentation.
         return False
 
-    def analyze(self, *, text, language, pages, scope):
+    def analyze(self, *, text, language, pages, scope, detail_level="balanced"):
         raise ProviderNotConfigured(
             "GapGPT integration is disabled until its official API contract is verified."
         )
