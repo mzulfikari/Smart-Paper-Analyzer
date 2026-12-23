@@ -14,6 +14,7 @@ const loading = ref(true);
 const error = ref("");
 let pollTimer = null;
 let requestInFlight = false;
+let reloadAfterFlight = false;
 
 const sectionDefinitions = [
   ["research_problem", "مسئله پژوهش", "Research Problem"],
@@ -61,14 +62,20 @@ function goToSection(index) {
 }
 
 async function loadAnalysis() {
-  if (requestInFlight) return;
+  if (requestInFlight) {
+    reloadAfterFlight = true;
+    return;
+  }
   requestInFlight = true;
+  const requestedId = route.params.id;
   loading.value = true;
   error.value = "";
   try {
-    const response = await api.get(`/analyses/${route.params.id}/`);
+    const response = await api.get(`/analyses/${requestedId}/`);
+    if (requestedId !== route.params.id) return;
     analysis.value = response.data;
     const paperResponse = await api.get(`/papers/${response.data.paper_id}/`);
+    if (requestedId !== route.params.id) return;
     paper.value = paperResponse.data;
     if (analysis.value.status === "completed" || analysis.value.status === "failed") {
       if (pollTimer) clearInterval(pollTimer);
@@ -79,6 +86,10 @@ async function loadAnalysis() {
   } finally {
     loading.value = false;
     requestInFlight = false;
+    if (reloadAfterFlight) {
+      reloadAfterFlight = false;
+      void loadAnalysis();
+    }
   }
 }
 
