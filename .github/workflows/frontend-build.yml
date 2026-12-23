@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/frontend-finalization
+      - feat/research-workspace-redesign
   pull_request:
     branches:
       - main
