@@ -4,7 +4,7 @@ from apps.ai_engine.providers.base import ProviderNotConfigured
 def get_provider():
     from django.conf import settings
 
-    provider_name = getattr(settings, "AI_PROVIDER", "gapgpt").strip().lower()
+    provider_name = getattr(settings, "AI_PROVIDER", "gemini").strip().lower()
     if provider_name == "gemini":
         from apps.ai_engine.providers.gemini import GeminiProvider
 
