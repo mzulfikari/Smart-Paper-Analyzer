@@ -80,7 +80,7 @@ onMounted(loadHistory);
     <div v-else-if="!filteredItems.length" class="empty-state">
       <SlidersHorizontal :size="28" /><strong>{{ items.length ? "نتیجه‌ای پیدا نشد" : "هنوز تحلیلی ثبت نشده است" }}</strong>
       <p>{{ items.length ? "عبارت جست‌وجو یا فیلتر وضعیت را تغییر دهید." : "پس از ثبت درخواست تحلیل، سوابق شما اینجا نمایش داده می‌شوند." }}</p>
-      <button v-if="items.length && (search || statusFilter !== "all")" class="secondary-button" type="button" @click="clearFilters">پاک‌کردن فیلترها</button>
+      <button v-if="items.length && (search || statusFilter !== 'all')" class="secondary-button" type="button" @click="clearFilters">پاک‌کردن فیلترها</button>
       <RouterLink v-else to="/analysis/new" class="primary-button">شروع تحلیل مقاله</RouterLink>
     </div>
     <div v-else class="recent-list"><AnalysisCard v-for="item in filteredItems" :key="item.id" v-bind="item" /></div>
