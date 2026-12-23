@@ -21,18 +21,19 @@ The interface uses a restrained research-oriented visual language: deep navy for
 - Respect `prefers-reduced-motion`.
 - Avoid color-only status communication; pair status colors with readable labels.
 - Keep layouts usable at 320px width and above.
+- Persian content and evidence excerpts must retain RTL direction and right alignment; isolate LTR values such as URLs, identifiers, and code snippets only where needed.
 
 ## Dashboard
 
 - Hero: primary entry point and short explanation of the product.
 - Overview: four account metrics computed across all paginated API results.
-- Workflow: three connected steps numbered ۰۱, ۰۲, and ۰۳.
+- Workflow: three connected steps in right-to-left order (upload, analyze, review), without decorative numeric labels.
 - Recent activity: five latest analysis records with their actual API statuses.
 
 ## Analysis report
 
 - Five-section navigation remains stable for existing stored reports.
-- Evidence is displayed as source excerpts, with page references only when available.
+- Evidence is displayed as right-aligned source excerpts, with page references only when available.
 - Author-stated and model-inferred limitations use separate labels.
 - Report metadata identifies scope, detail level, input size, and prompt version.
 - Existing browser preferences control evidence visibility and page-number display.
