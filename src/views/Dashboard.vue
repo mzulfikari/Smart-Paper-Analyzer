@@ -6,6 +6,7 @@ import {
 } from "lucide-vue-next";
 import AnalysisCard from "../components/AnalysisCard.vue";
 import api, { getApiErrorMessage } from "../services/api";
+import { fetchAllPages } from "../services/pagination";
 
 const papersCount = ref(0);
 const analysesCount = ref(0);
@@ -23,9 +24,9 @@ const stats = computed(() => [
 ]);
 
 const workflow = [
-  { number: "۰۱", title: "مقاله را وارد کنید", description: "فایل PDF یا متن مقاله را انتخاب کنید.", icon: UploadCloud },
-  { number: "۰۲", title: "تحلیل ساختاریافته", description: "پژوهش در پنج محور مشخص بررسی می‌شود.", icon: FileSearch },
-  { number: "۰۳", title: "گزارش را مرور کنید", description: "یافته‌ها و شواهد را در یک گزارش ببینید.", icon: BookOpen },
+  { number: "۰۱", english: "UPLOAD", title: "مقاله را وارد کنید", description: "فایل PDF یا متن مقاله را انتخاب کنید.", icon: UploadCloud },
+  { number: "۰۲", english: "ANALYZE", title: "تحلیل ساختاریافته", description: "محتوای پژوهش در پنج محور بررسی می‌شود.", icon: FileSearch },
+  { number: "۰۳", english: "REVIEW", title: "گزارش را مرور کنید", description: "نتایج و شواهد را در یک گزارش ببینید.", icon: BookOpen },
 ];
 
 function formatDate(value) {
@@ -41,15 +42,13 @@ async function loadDashboard() {
   loading.value = true;
   loadError.value = "";
   try {
-    const [papersResponse, analysesResponse] = await Promise.all([
-      api.get("/papers/"),
-      api.get("/analyses/"),
+    const [papers, analyses] = await Promise.all([
+      fetchAllPages("/papers/"),
+      fetchAllPages("/analyses/"),
     ]);
-    const papers = papersResponse.data.results || [];
-    const analyses = analysesResponse.data.results || [];
     const paperTitles = new Map(papers.map((paper) => [paper.id, paper.title]));
-    papersCount.value = papersResponse.data.count ?? papers.length;
-    analysesCount.value = analysesResponse.data.count ?? analyses.length;
+    papersCount.value = papers.length;
+    analysesCount.value = analyses.length;
     completedCount.value = analyses.filter((item) => item.status === "completed").length;
     processingCount.value = analyses.filter((item) => ["pending", "processing"].includes(item.status)).length;
     recentAnalyses.value = analyses.slice(0, 5).map((item) => ({
@@ -95,7 +94,7 @@ onMounted(loadDashboard);
     </section>
 
     <section class="dashboard-stats-section" aria-label="آمار حساب">
-      <div class="dashboard-section-heading"><div><span class="dashboard-section-eyebrow">OVERVIEW</span><h2>نمای کلی فعالیت</h2><p>آمار واقعی مقالات و تحلیل‌های ثبت‌شده در حساب شما</p></div></div>
+      <div class="dashboard-section-heading"><div><span class="dashboard-section-eyebrow">OVERVIEW</span><h2>نمای کلی فعالیت</h2><p>آمار تمام صفحات داده‌های حساب شما، نه فقط صفحه اول API</p></div></div>
       <p v-if="loadError" class="dashboard-load-error" role="alert">{{ loadError }}</p>
       <div class="dashboard-stats-grid">
         <article v-for="stat in stats" :key="stat.label" class="dashboard-stat-card">
@@ -108,13 +107,18 @@ onMounted(loadDashboard);
 
     <section class="dashboard-workflow-section">
       <div class="dashboard-section-heading">
-        <div><span class="dashboard-section-eyebrow">HOW IT WORKS</span><h2>مسیر تحلیل مقاله</h2><p>سه گام ساده از ورود مقاله تا مرور گزارش</p></div>
+        <div><span class="dashboard-section-eyebrow">HOW IT WORKS</span><h2>مسیر تحلیل مقاله</h2><p>سه گام روشن و متصل از ورود مقاله تا گزارش نهایی</p></div>
         <RouterLink to="/analysis/new" class="text-link">شروع کنید <ArrowLeft :size="16" /></RouterLink>
       </div>
       <div class="dashboard-workflow-grid">
-        <article v-for="step in workflow" :key="step.number" class="dashboard-workflow-card">
-          <div class="dashboard-workflow-top"><span class="dashboard-workflow-icon"><component :is="step.icon" :size="21" /></span><span class="dashboard-step-number">{{ step.number }}</span></div>
+        <article v-for="(step, index) in workflow" :key="step.number" class="dashboard-workflow-card">
+          <div class="dashboard-workflow-top">
+            <span class="dashboard-workflow-icon"><component :is="step.icon" :size="21" /></span>
+            <span class="dashboard-step-number">{{ step.number }}</span>
+          </div>
+          <span class="dashboard-step-eyebrow">{{ step.english }}</span>
           <h3>{{ step.title }}</h3><p>{{ step.description }}</p>
+          <span class="dashboard-step-connector" aria-hidden="true">{{ index === workflow.length - 1 ? "✓" : "→" }}</span>
         </article>
       </div>
     </section>
