@@ -36,12 +36,14 @@ class AnalysisAPITests(TestCase):
         provider.name = "gemini"
         provider_check.return_value = provider
 
-        response = self.client.post(
-            f"/api/papers/{self.paper.pk}/analyses/",
-            {"detail_level": "detailed"},
-            format="json",
-        )
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            response = self.client.post(
+                f"/api/papers/{self.paper.pk}/analyses/",
+                {"detail_level": "detailed"},
+                format="json",
+            )
 
+        self.assertEqual(len(callbacks), 1)
         self.assertEqual(response.status_code, 202)
         self.assertEqual(response.data["detail_level"], "detailed")
         analysis = Analysis.objects.get(pk=response.data["id"])
