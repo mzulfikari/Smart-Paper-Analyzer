@@ -3,6 +3,7 @@ import { Search, FileText, SlidersHorizontal, X } from "lucide-vue-next";
 import { ref, computed, onMounted } from "vue";
 import AnalysisCard from "../components/AnalysisCard.vue";
 import api, { getApiErrorMessage } from "../services/api";
+import { fetchAllPages } from "../services/pagination";
 
 const search = ref("");
 const statusFilter = ref("all");
@@ -38,8 +39,8 @@ async function loadHistory() {
   loading.value = true;
   error.value = "";
   try {
-    const analysesResponse = await api.get("/analyses/");
-    items.value = (analysesResponse.data.results || []).map((analysis) => ({
+    const analyses = await fetchAllPages("/analyses/");
+    items.value = analyses.map((analysis) => ({
       id: analysis.id,
       title: analysis.paper_title || "مقاله پژوهشی",
       description: statusText(analysis.status),
@@ -61,7 +62,7 @@ onMounted(loadHistory);
     <div class="page-intro">
       <span class="eyebrow"><FileText :size="15" /> آرشیو پژوهش</span>
       <h1>تاریخچه تحلیل‌ها</h1>
-      <p>جست‌وجو و فیلتر درخواست‌های تحلیل ثبت‌شده در حساب شما.</p>
+      <p>جست‌وجو و فیلتر همه درخواست‌های تحلیل ثبت‌شده در حساب شما.</p>
     </div>
 
     <p v-if="error" class="dashboard-load-error" role="alert">{{ error }}</p>
@@ -71,15 +72,15 @@ onMounted(loadHistory);
       <label class="history-filter"><span>وضعیت</span><select v-model="statusFilter" aria-label="فیلتر وضعیت تحلیل">
         <option value="all">همه وضعیت‌ها</option><option value="completed">تکمیل‌شده</option><option value="processing">در حال پردازش</option><option value="pending">در انتظار</option><option value="failed">ناموفق</option>
       </select></label>
-      <span class="history-count">{{ filteredItems.length.toLocaleString("fa-IR") }} تحلیل</span>
+      <span class="history-count">{{ filteredItems.length.toLocaleString("fa-IR") }} تحلیل از {{ items.length.toLocaleString("fa-IR") }} مورد</span>
       <button v-if="search || statusFilter !== 'all'" class="secondary-button clear-filters" type="button" @click="clearFilters"><X :size="15" /> پاک‌کردن فیلترها</button>
     </div>
 
-    <div v-if="loading" class="dashboard-empty-state">در حال دریافت تاریخچه...</div>
+    <div v-if="loading" class="dashboard-empty-state">در حال دریافت همه صفحات تاریخچه...</div>
     <div v-else-if="!filteredItems.length" class="empty-state">
       <SlidersHorizontal :size="28" /><strong>{{ items.length ? "نتیجه‌ای پیدا نشد" : "هنوز تحلیلی ثبت نشده است" }}</strong>
       <p>{{ items.length ? "عبارت جست‌وجو یا فیلتر وضعیت را تغییر دهید." : "پس از ثبت درخواست تحلیل، سوابق شما اینجا نمایش داده می‌شوند." }}</p>
-      <button v-if="items.length && (search || statusFilter !== 'all')" class="secondary-button" type="button" @click="clearFilters">پاک‌کردن فیلترها</button>
+      <button v-if="items.length && (search || statusFilter !== "all")" class="secondary-button" type="button" @click="clearFilters">پاک‌کردن فیلترها</button>
       <RouterLink v-else to="/analysis/new" class="primary-button">شروع تحلیل مقاله</RouterLink>
     </div>
     <div v-else class="recent-list"><AnalysisCard v-for="item in filteredItems" :key="item.id" v-bind="item" /></div>
