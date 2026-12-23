@@ -6,6 +6,7 @@ import {
 } from "lucide-vue-next";
 import AnalysisCard from "../components/AnalysisCard.vue";
 import api, { getApiErrorMessage } from "../services/api";
+import "../assets/styles/workspace.css";
 import { fetchAllPages } from "../services/pagination";
 
 const papersCount = ref(0);
