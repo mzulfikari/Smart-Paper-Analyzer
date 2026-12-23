@@ -13,5 +13,5 @@ class BaseAIProvider:
     def is_available(self):
         return False
 
-    def analyze(self, *, text, language, pages, scope):
+    def analyze(self, *, text, language, pages, scope, detail_level="balanced")
         raise NotImplementedError
