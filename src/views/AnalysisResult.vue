@@ -124,7 +124,7 @@ onUnmounted(() => { if (pollTimer) clearInterval(pollTimer); });
         <div><span>بخش‌های گزارش</span><strong>۵ محور</strong></div>
         <div><span>شواهد ثبت‌شده</span><strong>{{ sections.reduce((total, section) => total + section.evidence.length, 0).toLocaleString("fa-IR") }}</strong></div>
         <div><span>حروف ورودی</span><strong>{{ Number(analysis.input_characters || 0).toLocaleString("fa-IR") }}</strong></div>
-        <div><span>نسخه تحلیل</span><strong>{{ analysis.prompt_version || "—" }}</strong></div>
+        <div><span>سطح جزئیات</span><strong>{{ ({ concise: "خلاصه", balanced: "متعادل", detailed: "کامل" })[analysis.detail_level] || "متعادل" }}</strong></div>
       </div>
 
       <div v-if="analysis.status === 'pending' || analysis.status === 'processing'" class="result-state-message" role="status">
